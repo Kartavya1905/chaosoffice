@@ -13,6 +13,7 @@
     "probe": "tsx scripts/probe.mts"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "lucide-react": "^1.97.0",
     "next": "16.5.3",
     "react": "19.3.1",

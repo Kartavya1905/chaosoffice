@@ -1,14 +1,16 @@
 import packageJson from "../../../package.json";
+import { createProvider } from "@/lib/providers";
+import { getStore } from "@/lib/state";
 import { parseEnv } from "@/lib/validation/env";
 
 export interface HealthReport {
   service: "chaosoffice";
   status: "ok" | "misconfigured";
   version: string;
-  milestone: "M01";
   timestamp: string;
-  /** Whether credentials are present. This does not prove that they work. */
-  configured: { model: boolean; database: boolean };
+  /** What is configured. This does not prove that the services answer. */
+  model: string | null;
+  storage: string | null;
 }
 
 /** Reports what is configured without revealing any value. */
@@ -21,13 +23,8 @@ export function buildHealthReport(
     service: "chaosoffice",
     status: result.ok ? "ok" : "misconfigured",
     version: packageJson.version,
-    milestone: "M01",
     timestamp: now.toISOString(),
-    configured: {
-      model:
-        result.ok &&
-        Boolean(result.env.GEMINI_API_KEY && result.env.GEMINI_MODEL),
-      database: result.ok && Boolean(result.env.SUPABASE_URL),
-    },
+    model: result.ok ? (createProvider(result.env)?.model ?? null) : null,
+    storage: result.ok ? getStore(result.env).name : null,
   };
 }

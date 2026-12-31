@@ -14,6 +14,12 @@ import { MAX_TOOL_CALLS_PER_TURN } from "./decision";
 
 const MEMORY_NOTES = 14;
 
+const NEXT_STEP: Record<string, string> = {
+  proposed: "waiting for review_spending",
+  approved: "waiting for execute_purchase",
+  ordered: "waiting for receive_delivery",
+};
+
 export function systemPrompt(actor: Actor): string {
   const solo = actor === "solo";
   const agents = solo ? Object.values(AGENTS) : [AGENTS[actor as keyof typeof AGENTS]];
@@ -88,7 +94,7 @@ export function describeState(state: BusinessState, actor: Actor): string {
     lines.push(active.length ? "Purchases:" : "Purchases: none active");
     for (const po of active)
       lines.push(
-        `- ${po.id}: ${po.quantity} ${po.productId} from ${po.supplierId}, ${formatMoney(po.costCents)}, status ${po.status}` +
+        `- ${po.id}: ${po.quantity} ${po.productId} from ${po.supplierId}, ${formatMoney(po.costCents)}, status ${po.status} (${NEXT_STEP[po.status]})` +
           (po.arrivesAtHour !== undefined ? `, arrives hour ${po.arrivesAtHour}` : ""),
       );
   }
@@ -119,6 +125,7 @@ export function userPrompt(input: {
   incident: string[];
   memory: string[];
   handoff: string | null;
+  task: string;
 }): string {
   return [
     "Incident report:",
@@ -129,5 +136,7 @@ export function userPrompt(input: {
     input.memory.length ? "What has happened so far:" : "Nothing has been done yet.",
     ...input.memory.slice(-MEMORY_NOTES).map((note) => `- ${note}`),
     ...(input.handoff ? ["", `Message to you: ${input.handoff}`] : []),
+    "",
+    `Why it is your turn: ${input.task}. Do this first.`,
   ].join("\n");
 }

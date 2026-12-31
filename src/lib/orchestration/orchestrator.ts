@@ -22,7 +22,7 @@ async function takeTurn(run: RunContext, actor: Actor, reason: string) {
   run.agentTurns += 1;
   run.emit({ type: "agent_activated", actor, reason });
 
-  const decision = await decide(run, actor);
+  const decision = await decide(run, actor, reason);
   run.emit({
     type: "decision",
     actor,

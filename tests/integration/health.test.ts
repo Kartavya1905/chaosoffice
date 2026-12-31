@@ -21,7 +21,8 @@ describe("GET /api/health", () => {
     expect(JSON.parse(text)).toMatchObject({
       service: "chaosoffice",
       status: "ok",
-      configured: { model: true, database: false },
+      model: "some-model",
+      storage: "local files",
     });
     expect(text).not.toContain("super-secret");
   });

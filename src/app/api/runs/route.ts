@@ -1,0 +1,161 @@
+import { after } from "next/server";
+import { interpretDisruption } from "@/lib/agents/interpret";
+import { runRecovery } from "@/lib/orchestration/orchestrator";
+import { createProvider } from "@/lib/providers";
+import { ModelError } from "@/lib/providers/provider";
+import { disrupt } from "@/lib/simulation/disruptions";
+import { createInitialState } from "@/lib/simulation/seed";
+import { getStore } from "@/lib/state";
+import { TOOLS } from "@/lib/tools/registry";
+import { parseEnv } from "@/lib/validation/env";
+import { RateLimiter } from "@/lib/validation/rate-limit";
+import { runRequestSchema } from "@/lib/validation/run-request";
+import type { SimulationSession } from "@/types/domain";
+import type { StreamMessage } from "@/types/stream";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+const limiter = new RateLimiter(12, 5 * 60_000);
+const MAX_BODY_BYTES = 4_000;
+const mutating = new Set(TOOLS.filter((t) => t.mutates).map((t) => t.name));
+
+const fail = (status: number, message: string, headers?: HeadersInit) =>
+  Response.json({ error: message }, { status, headers });
+
+/** Opens a fresh shop, disrupts it, and streams the recovery as it happens. */
+export async function POST(request: Request) {
+  const parsedEnv = parseEnv(process.env);
+  if (!parsedEnv.ok) return fail(503, "The server is not configured correctly.");
+  const { env } = parsedEnv;
+
+  const client = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const retryAfter = limiter.take(client);
+  if (retryAfter)
+    return fail(429, `Too many runs. Try again in ${retryAfter} seconds.`, { "Retry-After": String(retryAfter) });
+
+  const body = await request.text();
+  if (body.length > MAX_BODY_BYTES) return fail(413, "The request is too large.");
+  let json: unknown;
+  try {
+    json = JSON.parse(body);
+  } catch {
+    return fail(400, "The request is not valid JSON.");
+  }
+  const parsed = runRequestSchema.safeParse(json);
+  if (!parsed.success) return fail(400, "Choose or describe at least one disruption.");
+  const { strategy, custom } = parsed.data;
+
+  const provider = createProvider(env);
+  if (strategy !== "rules" && !provider)
+    return fail(503, "No AI model is connected to this server. Fixed rules still work.");
+
+  let kinds = parsed.data.disruptions;
+  if (custom) {
+    if (!provider) return fail(503, "Describing your own disruption needs an AI model.");
+    try {
+      kinds = [...kinds, ...(await interpretDisruption(provider, custom, env.MODEL_TIMEOUT_MS))];
+    } catch (error) {
+      if (!(error instanceof ModelError)) throw error;
+      return fail(502, "The AI model could not read your description. Pick a disruption instead.");
+    }
+    if (kinds.length === 0)
+      return fail(422, "That does not match anything the simulator can break. Try mentioning suppliers, stock, demand, money or systems.");
+  }
+
+  const state = createInitialState();
+  const incident = disrupt(state, kinds);
+  const now = new Date().toISOString();
+  let session: SimulationSession = {
+    id: crypto.randomUUID(),
+    version: 1,
+    createdAt: now,
+    updatedAt: now,
+    state,
+    incident,
+    runs: [],
+  };
+
+  const store = getStore(env);
+  try {
+    await store.create(session);
+  } catch (error) {
+    console.error("Could not create a session", error);
+    return fail(503, "The simulation could not be saved. Try again shortly.");
+  }
+
+  let saved = true;
+  const save = async () => {
+    try {
+      const next = await store.save(session);
+      session.version = next.version;
+      session.updatedAt = next.updatedAt;
+      saved = true;
+    } catch (error) {
+      // The run is still valid; the client is told that it was not stored.
+      saved = false;
+      console.error("Could not save a session", error);
+    }
+  };
+
+  const encoder = new TextEncoder();
+  let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
+  const send = (message: StreamMessage) => {
+    try {
+      controller?.enqueue(encoder.encode(`${JSON.stringify(message)}\n`));
+    } catch {
+      controller = null; // The visitor left; the run still finishes and is saved.
+    }
+  };
+
+  const stream = new ReadableStream<Uint8Array>({
+    start(c) {
+      controller = c;
+      send({ kind: "session", session });
+      const work = runRecovery({
+        session,
+        incident,
+        strategy,
+        provider,
+        limits: {
+          maxAgentTurns: env.MAX_AGENT_STEPS,
+          maxDurationMs: env.MAX_RUN_DURATION_MS,
+          maxToolRetries: env.MAX_TOOL_RETRIES,
+          modelTimeoutMs: env.MODEL_TIMEOUT_MS,
+          maxModelCalls: env.MAX_MODEL_CALLS_PER_RUN,
+          maxTokens: env.MAX_TOKENS_PER_RUN,
+        },
+        allowFallback: true,
+        save,
+        onEvent: (event, current) => {
+          session = current;
+          const changed = event.type === "tool_result" && mutating.has(event.tool);
+          send({ kind: "event", event, ...(changed ? { state: current.state } : {}) });
+        },
+      })
+        .then(() => send({ kind: "done", saved }))
+        .catch((error) => {
+          console.error("A run failed", error);
+          send({ kind: "error", message: "The run stopped because of an internal error." });
+        })
+        .finally(() => {
+          try {
+            controller?.close();
+          } catch {}
+          controller = null;
+        });
+      after(() => work);
+    },
+    cancel() {
+      controller = null;
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-store, no-transform",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

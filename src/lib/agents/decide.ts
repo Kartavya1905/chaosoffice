@@ -8,7 +8,11 @@ const MAX_ATTEMPTS = 3;
 const MAX_WAIT_MS = 30_000;
 
 /** Asks the model for one validated decision, retrying what is worth retrying. */
-export async function decide(run: RunContext, actor: Actor): Promise<Decision> {
+export async function decide(
+  run: RunContext,
+  actor: Actor,
+  task: string,
+): Promise<Decision> {
   if (!run.provider) throw new ModelError("unavailable", "No AI model is configured");
   const handoff = run.handoff && run.handoff.to === actor ? run.handoff : null;
   const prompt = userPrompt({
@@ -16,6 +20,7 @@ export async function decide(run: RunContext, actor: Actor): Promise<Decision> {
     actor,
     incident: run.run.incident.effects,
     memory: run.memory,
+    task,
     handoff: handoff && `${handoff.from}: ${handoff.message}`,
   });
   let correction = "";

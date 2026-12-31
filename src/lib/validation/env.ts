@@ -29,6 +29,10 @@ const envSchema = z
 
     SUPABASE_URL: optionalText.pipe(z.url().optional()),
     SUPABASE_SECRET_KEY: optionalText,
+    /** Set by Vercel when a Blob store is connected. */
+    BLOB_STORE_ID: optionalText,
+    BLOB_READ_WRITE_TOKEN: optionalText,
+    VERCEL: optionalText,
 
     MAX_AGENT_STEPS: limit(24, 100),
     MAX_RUN_DURATION_MS: limit(120_000, 280_000),
