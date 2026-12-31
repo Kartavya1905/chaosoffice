@@ -40,5 +40,6 @@ Not measured: a separate graphics card, Safari, Firefox, or a real phone. Phone 
 
 - No critical or high defects are open.
 - With three 3D browsers running at once on this small chip, one automated check timed out once. It did not happen again in 100 further view switches or on repeat runs. If graphics memory runs out, the app is built to open the dashboard and carry on.
+- The first check after the final deployment failed once: holding W for 0.9 seconds moved the visitor 0.87 m, and the check expects at least 1 m. Two repeats on the live site passed. The likely cause is slow first frames, because each frame's step is capped to keep people from passing through walls.
 - The 3D code is about 1.5 MB before compression. Phones and visitors who choose the dashboard by link do not download it.
 - Free AI capacity still limits live runs to roughly 60 a day.
