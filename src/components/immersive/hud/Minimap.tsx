@@ -56,14 +56,14 @@ export function Minimap({ agents, player, onGo, className }: Props) {
         return (
           <g key={role} {...(onGo ? pressable(`Go to ${ACTOR_NAMES[role]}, ${STATUS_LABELS[status]}`, () => onGo(role)) : {})}>
             <rect x={x - CUBICLE.halfWidth + 0.1} y={z - 2.85} width={6.8} height={5.7} rx={0.25} fill={accent} fillOpacity={busy ? 0.55 : 0.2} stroke={accent} strokeWidth={busy ? 0.26 : 0.1} />
-            <text x={x} y={z + 2.2} textAnchor="middle" fontSize={1.12} fill="#fff" fontWeight={500}>{ACTOR_NAMES[role]}</text>
+            <text x={x} y={z + 2.2} textAnchor="middle" fontSize={1.04} paintOrder="stroke" stroke="#0d1826" strokeWidth={0.22} strokeLinejoin="round" fill="#fff" fontWeight={500}>{ACTOR_NAMES[role]}</text>
             <circle cx={x + 2.8} cy={z - 2.1} r={0.36} fill={STATUS_COLORS[status]} />
           </g>
         );
       })}
       <g {...(onGo ? pressable("Go to the meeting room", () => onGo("benchmark")) : {})}>
         <rect x={MEETING.x - 3.4} y={MEETING.z - 2.85} width={6.8} height={5.7} rx={0.25} fill="#8fa5b8" fillOpacity={0.16} />
-        <text x={MEETING.x} y={MEETING.z + 2.2} textAnchor="middle" fontSize={1.12} fill="#fff" fontWeight={500}>Meeting</text>
+        <text x={MEETING.x} y={MEETING.z + 2.2} textAnchor="middle" fontSize={1.04} paintOrder="stroke" stroke="#0d1826" strokeWidth={0.22} strokeLinejoin="round" fill="#fff" fontWeight={500}>Meeting</text>
       </g>
       {OBSTACLES.map((box, i) => (
         <rect key={i} x={box.min[0]} y={box.min[2]} width={box.max[0] - box.min[0]} height={box.max[2] - box.min[2]} fill={box.glass ? "#9fc6de" : "#8094a8"} fillOpacity={0.75} pointerEvents="none" />
@@ -71,13 +71,13 @@ export function Minimap({ agents, player, onGo, className }: Props) {
       {onGo && (
         <g {...pressable("Go to the operations wall", () => onGo("business"))}>
           <rect x={-3.3} y={back + 0.1} width={6.6} height={2} fill="#fff" fillOpacity={0.08} />
-          <text x={0} y={back + 1.6} textAnchor="middle" fontSize={1} fill="#fff">Operations wall</text>
+          <text x={0} y={back + 1.6} textAnchor="middle" fontSize={1.2} fill="#fff">Operations wall</text>
         </g>
       )}
       <g {...(onGo ? pressable("Go to the manager station", () => onGo("manager")) : {})}>
         <rect x={MANAGER.x - 2.6} y={MANAGER.z - 1} width={5.2} height={3.2} fill="transparent" />
         <circle cx={MANAGER.x + 1.3} cy={MANAGER.z} r={0.34} fill="#ff5a4a" />
-        <text x={MANAGER.x} y={MANAGER.z + 1.75} textAnchor="middle" fontSize={1.12} fill="#fff" fontWeight={500}>Manager</text>
+        <text x={MANAGER.x} y={MANAGER.z + 1.75} textAnchor="middle" fontSize={1.04} paintOrder="stroke" stroke="#0d1826" strokeWidth={0.22} strokeLinejoin="round" fill="#fff" fontWeight={500}>Manager</text>
       </g>
       <g ref={marker} pointerEvents="none">
         <path d="M0 0L-1.5 -3.2A3.6 3.6 0 0 1 1.5 -3.2Z" fill="#fff" fillOpacity={0.22} />

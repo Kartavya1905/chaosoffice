@@ -16,7 +16,7 @@ export function PerformanceGuide({ auto, quality, onChange, readout }: { auto: b
     const s = state.current;
     // Almost everything that casts a shadow stands still, so shadows are redrawn at intervals.
     gl.shadowMap.autoUpdate = false;
-    s.beat = (s.beat + 1) % 8;
+    s.beat = (s.beat + 1) % 12;
     if (s.beat === 0) gl.shadowMap.needsUpdate = true;
     if (delta > 1) return; // The tab was hidden.
     s.shown += 1;
@@ -36,7 +36,7 @@ export function PerformanceGuide({ auto, quality, onChange, readout }: { auto: b
     const fps = s.frames / s.time;
     s.frames = s.time = 0;
     if (!auto) return;
-    if (fps < 40 && quality !== "low") {
+    if (fps < 36 && quality !== "low") {
       s.capped = true;
       s.skip = 2;
       onChange(quality === "high" ? "medium" : "low");

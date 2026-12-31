@@ -188,19 +188,22 @@ export function drawDepartment(p: Pen, role: AgentRole, shop: BusinessState, eve
         const x = 40 + i * 238;
         const down = shop.faults.some((f) => f.supplierId === s.id && f.remainingFailures !== 0);
         const [label, tone] = s.status === "closed" ? ["Closed", BAD] : down ? ["System down", WARN] : ["Open", GOOD];
-        p.fill("#142538", x, 104, 224, 104, 12);
-        p.text(s.name, x + 16, 146, 25, TEXT, { weight: 600, max: 194 });
-        p.text(label, x + 16, 184, 25, tone);
+        const fastest = Math.min(...s.offers.map((o) => o.leadTimeHours));
+        p.fill("#142538", x, 98, 224, 142, 12);
+        p.wrap(s.name, x + 16, 128, 23, 200, 2, TEXT, 600);
+        p.text(label, x + 16, 190, 24, tone, { weight: 600 });
+        p.text(`${s.offers.length} product${s.offers.length === 1 ? "" : "s"}, ${fastest} h`, x + 16, 221, 22, DIM);
       });
-      const recent = shop.purchaseOrders.slice(-5).reverse();
+      const recent = shop.purchaseOrders.slice(-4).reverse();
       recent.forEach((po, i) => {
-        const y = 268 + i * 70;
+        const y = 296 + i * 86;
         const [label, tone] = PURCHASE_STATUS[po.status];
         p.text(po.id, 40, y, 31, accent, { weight: 650 });
-        p.text(`${po.quantity} × ${productName(shop, po.productId)}, ${supplierName(shop, po.supplierId)}`, 150, y, 31, TEXT, { max: 460 });
+        p.text(`${po.quantity} × ${productName(shop, po.productId)}`, 150, y, 31, TEXT, { max: 440, weight: 600 });
+        p.text(`${supplierName(shop, po.supplierId)}${po.recovery ? "" : ", ordered before the crisis"}`, 150, y + 32, 23, DIM, { max: 640 });
         p.text(displayMoney(po.costCents), 764, y, 31, TEXT, { align: "right" });
         p.text(po.status === "ordered" ? `Due hour ${po.arrivesAtHour}` : label, 984, y, 31, tone, { align: "right" });
-        p.fill(RULE, 40, y + 20, 944, 2);
+        p.fill(RULE, 40, y + 46, 944, 2);
       });
       break;
     }
@@ -235,7 +238,8 @@ export function drawDepartment(p: Pen, role: AgentRole, shop: BusinessState, eve
         const [label, tone] = ORDER_STATUS[o.status];
         const size = Math.min(31, step * 0.62);
         p.text(o.id.replace("ORD-", ""), 40, y, size, accent, { weight: 650 });
-        p.text(o.customer, 142, y, size, TEXT, { max: 400 });
+        p.text(o.customer, 142, y, size, TEXT, { max: 300 });
+        p.text(`${o.lines.reduce((n, l) => n + l.quantity, 0)} units`, 560, y, size, DIM, { align: "right" });
         p.text(`Due hour ${o.dueAtHour}`, 770, y, size, DIM, { align: "right" });
         p.text(label, 984, y, size, tone, { align: "right", weight: 600 });
         p.fill(RULE, 40, y + step * 0.3, 944, 2);
@@ -396,8 +400,62 @@ export function drawDirectory(p: Pen) {
 }
 
 export function drawBrand(p: Pen) {
-  p.text("ChaosOffice", 30, 160, 158, "#fff7ea", { weight: 700 });
-  p.text("Break the business. Watch AI rebuild it.", 36, 246, 50, "#ffd9a0", { weight: 500 });
+  ["Break the", "business."].forEach((line, i) => p.text(line, 24, 128 + i * 128, 128, "#fff7ea", { weight: 700 }));
+  ["Watch AI", "rebuild it."].forEach((line, i) => p.text(line, 24, 392 + i * 128, 128, "#ffb765", { weight: 700 }));
+}
+
+export function drawGate(p: Pen) {
+  p.text("ChaosOffice", p.w / 2, p.h * 0.82, 112, "#fff7ea", { weight: 700, align: "center" });
+}
+
+/** Arrows on the floor from the entrance to the manager station. */
+export function drawGuide(p: Pen) {
+  p.c.lineCap = p.c.lineJoin = "round";
+  p.c.lineWidth = 7;
+  const steps = 9;
+  for (let i = 0; i < steps; i += 1) {
+    const y = 40 + (i * (p.h - 80)) / (steps - 1);
+    p.c.strokeStyle = `rgba(255,183,101,${0.35 + (0.5 * (steps - i)) / steps})`;
+    p.c.beginPath();
+    p.c.moveTo(p.w / 2 - 18, y + 9);
+    p.c.lineTo(p.w / 2, y - 9);
+    p.c.lineTo(p.w / 2 + 18, y + 9);
+    p.c.stroke();
+  }
+}
+
+/** Three prints by the door that say what this place is for. */
+export function drawPrint(p: Pen, index: 0 | 1 | 2) {
+  const [paper, ink, title, body] = [
+    ["#f1e4d2", "#b4391f", "Break it", "Cancel a supplier, flood the shop with orders, cut the budget."],
+    ["#dbe6ee", "#1f4f80", "Watch it", "Five agents buy, approve, reserve and ship. Every step is recorded."],
+    ["#e4dcf0", "#5a3b91", "Check it", "Plain code recounts the cash and the stock. Agents cannot mark their own work."],
+  ][index];
+  p.fill(paper);
+  p.c.strokeStyle = ink;
+  p.c.fillStyle = ink;
+  p.c.lineWidth = 16;
+  p.c.lineCap = p.c.lineJoin = "round";
+  const x = p.w - 190;
+  p.c.beginPath();
+  if (index === 0) {
+    p.c.moveTo(x + 34, 60);
+    p.c.lineTo(x - 40, 180);
+    p.c.lineTo(x + 40, 180);
+    p.c.lineTo(x - 30, 300);
+  } else if (index === 1) {
+    p.c.ellipse(x, 180, 110, 66, 0, 0, Math.PI * 2);
+    p.c.moveTo(x + 30, 180);
+    p.c.arc(x, 180, 30, 0, Math.PI * 2);
+  } else {
+    p.c.arc(x, 180, 104, 0, Math.PI * 2);
+    p.c.moveTo(x - 46, 184);
+    p.c.lineTo(x - 10, 222);
+    p.c.lineTo(x + 50, 142);
+  }
+  p.c.stroke();
+  p.text(title, 50, 210, 108, ink, { weight: 750 });
+  p.wrap(body, 50, 340, 38, p.w - 100, 3, "#26303c");
 }
 
 export function drawSign(p: Pen, text: string, color: string, size: number, align: CanvasTextAlign = "center") {

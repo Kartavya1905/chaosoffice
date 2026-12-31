@@ -1,4 +1,4 @@
-import { CORRIDOR_HALF, CUBICLE, DEPARTMENT_LIST, MANAGER, MEETING, OFFICE, SEAT_Z, type Department } from "@/lib/immersive/office-config";
+import { CORRIDOR_HALF, CUBICLE, DEPARTMENT_LIST, DIRECTORY, MANAGER, MEETING, OFFICE, SEAT_Z, type Department } from "@/lib/immersive/office-config";
 import { Kit } from "./kit";
 import { seeded, type MaterialName } from "./materials";
 
@@ -46,6 +46,8 @@ function shell(k: Office) {
   for (const side of [-1, 1]) for (let i = 0; i < 9; i += 1) k.soft("slat", [0.09, 3.1, 0.07], [side * (3.75 + i * 0.16), 1.6, B + 0.05], 0.01);
   k.soft("plastic", [6.75, 3.0, 0.1], [0, 2, B + 0.06], 0.03);
   k.box("wood", [6.9, 0.5, 0.45], [0, 0.25, B + 0.25]);
+  // Framed prints on the front wall, seen on the way back.
+  for (const x of [-6.6, -3.6, -0.6]) k.soft("wood", [2.56, 1.76, 0.06], [x, 1.85, F - 0.03], 0.012);
   plant(k, -4.35, -14.3, 1.25, 3);
   plant(k, 4.35, -14.3, 1.25, 4);
 }
@@ -55,6 +57,8 @@ function reception(k: Office) {
   k.box("partition", [7.1, H, 0.18], [-7.45, H / 2, 4.4]);
   for (let i = 0; i < 13; i += 1) k.soft("slat", [0.09, H - 0.1, 0.07], [-10.85 + i * 0.16, H / 2, 4.52], 0.01);
   k.box("warmLight", [4.5, 0.03, 0.03], [-6.35, 3.2, 4.53]);
+  k.box("warmLight", [7.2, 0.025, 0.025], [0, H - 0.8, 4.56]);
+  acoustic(k, -7.45, 4.4 - 0.12, "inventoryDark");
   // Glass screen on the right, in a dark frame.
   k.box("glass", [7.1, H - 0.2, 0.05], [7.45, H / 2, 4.4]);
   for (const x of [3.93, 5.7, 7.45, 9.2, 10.95]) k.box("charcoal", [0.06, H, 0.09], [x, H / 2, 4.4]);
@@ -79,7 +83,7 @@ function reception(k: Office) {
   chair(k, -6.9, 6.25, 0, "fabric");
 
   // Directory stand.
-  k.at([3.1, 0, 5.3], 0, () => {
+  k.at([DIRECTORY.x, 0, DIRECTORY.z], 0, () => {
     k.soft("charcoal", [0.95, 0.06, 0.5], [0, 0.03, 0], 0.02);
     k.soft("charcoal", [0.9, 1.8, 0.09], [0, 0.98, 0], 0.03);
   });
@@ -122,6 +126,17 @@ function cubicle(k: Office, { role, x, z, side }: Department) {
     k.box("charcoal", [7.04, 0.06, 0.2], [0, CUBICLE.wallHeight + 0.02, CUBICLE.wallZ]);
     // Frame around the wall display.
     k.soft("plastic", [2.86, 1.72, 0.07], [-side * 1.75, 1.75, CUBICLE.wallZ + 0.13], 0.03);
+    // The next cubicle looks at the back of this wall, so it gets felt panels.
+    if (role !== "verification") acoustic(k, 0, CUBICLE.wallZ - 0.1, dark);
+    // Frame around the agent's own live screen, on the timber.
+    k.soft("plastic", [1.72, 1.06, 0.06], [side * 2.14, 1.78, CUBICLE.wallZ + 0.16], 0.025);
+    // Shelf under the wall display.
+    k.soft("wood", [2.7, 0.05, 0.28], [-side * 1.75, 0.6, CUBICLE.wallZ + 0.24], 0.015);
+    k.box("charcoal", [2.5, 0.03, 0.2], [-side * 1.75, 0.565, CUBICLE.wallZ + 0.2]);
+    const books: MaterialName[] = [role, "cream", dark, "white", role, "charcoal"];
+    books.forEach((color, i) => k.soft(color, [0.05 + (i % 3) * 0.012, 0.2 + ((i * 5) % 4) * 0.022, 0.17], [-side * 2.75 + i * 0.072, 0.735 + ((i * 5) % 4) * 0.011, CUBICLE.wallZ + 0.22], 0.006));
+    smallPlant(k, -side * 1.0, 0.625, CUBICLE.wallZ + 0.24);
+    k.soft("cardboard", [0.3, 0.16, 0.2], [-side * 1.55, 0.705, CUBICLE.wallZ + 0.22], 0.01);
     // Glass beside the corridor.
     k.box("glass", [0.03, 2.2, 2.1], [-side * 3.5, 1.12, -1.85]);
     k.box("charcoal", [0.06, 0.05, 2.16], [-side * 3.5, 2.25, -1.85]);
@@ -164,6 +179,21 @@ function desk(k: Office, role: Department["role"], side: number) {
   // On the window side, so it never stands between a visitor and the agent.
   deskLamp(k, side * 1.13, 0.76, 0.66, role);
   k.soft("paper", [0.21, 0.012, 0.29], [-0.86, 0.768, 0.12], 0.003, [0, 0.2, 0]);
+  // Pens and a note, on the visitor's edge.
+  k.tube("charcoal", 0.034, 0.1, [side * 0.92, 0.81, 0.72]);
+  [role, "red", "metal"].forEach((c, i) => k.tube(c as MaterialName, 0.004, 0.16, [side * 0.92 + (i - 1) * 0.014, 0.87, 0.72], [0.12 * (i - 1), 0, 0.14 * (1 - i)], 0.004, 6));
+  if (role === "operations") {
+    // Operations watches a third screen, above the one on the window side.
+    k.at([side * 0.76, 1.17, 0.46], Math.PI + side * 0.42, () => {
+      k.box("metal", [0.045, 0.3, 0.03], [0, 0.0, -0.075]);
+      k.soft("plastic", [0.655, 0.407, 0.035], [0, 0.326, -0.02], 0.012);
+    });
+  }
+}
+
+/** Felt panels that quieten a room and break up a plain wall. */
+function acoustic(k: Office, x: number, z: number, accent: MaterialName) {
+  for (let i = 0; i < 6; i += 1) for (let j = 0; j < 2; j += 1) k.soft((i + j * 2) % 5 === 1 ? accent : (i + j) % 2 ? "felt" : "fabric", [0.98, 0.98, 0.05], [x - 2.6 + i * 1.04, 0.95 + j * 1.04, z], 0.015);
 }
 
 /** Screen glass is added separately, because it shows live data. */

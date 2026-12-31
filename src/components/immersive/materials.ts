@@ -64,7 +64,22 @@ const speckle = (base: string, tones: string[], count: number) =>
       c.globalAlpha = 0.25 + random() * 0.35;
       c.fillRect(random() * 256, random() * 256, 1 + random() * 2, 1 + random() * 2);
     }
+    // Loom lines, so the pile has a direction.
+    c.fillStyle = tones[1];
+    for (let y = 0; y < 256; y += 4) {
+      c.globalAlpha = 0.05 + random() * 0.07;
+      c.fillRect(0, y, 256, 1.5);
+    }
     c.globalAlpha = 1;
+  });
+
+/** A soft dark patch that sits under furniture. */
+export const contactShadow = () =>
+  paint(128, 128, (c) => {
+    c.shadowColor = "#000";
+    c.shadowBlur = 26;
+    c.shadowOffsetX = 200;
+    c.fillRect(-200 + 30, 30, 68, 68);
   });
 
 /** A calm late-afternoon skyline for the windows. */
@@ -107,6 +122,7 @@ export type MaterialName =
   | "plastic"
   | "white"
   | "fabric"
+  | "felt"
   | "cream"
   | "cardboard"
   | "leaf"
@@ -131,7 +147,7 @@ export function createMaterials(): Materials {
   const accents = Object.fromEntries(
     DEPARTMENT_LIST.flatMap(({ role, accent }) => [
       [role, standard(accent, 0.45)],
-      [`${role}Dark`, standard(`#${new THREE.Color(accent).lerp(new THREE.Color("#33475e"), 0.5).getHexString()}`, 0.85)],
+      [`${role}Dark`, standard(`#${new THREE.Color(accent).lerp(new THREE.Color("#2b3d54"), 0.56).getHexString()}`, 0.85)],
     ]),
   ) as unknown as Record<AgentRole | `${AgentRole}Dark`, THREE.Material>;
   const sky = tile(skyline(), 1);
@@ -139,18 +155,19 @@ export function createMaterials(): Materials {
   sky.offset.y = -0.1;
   return {
     ...accents,
-    floor: standard("#ffffff", 0.42, { map: tile(wood("#b98a5c", "#6d4726", 64), 1.7) }),
+    floor: standard("#ffffff", 0.42, { map: tile(wood("#bf9b74", "#80603f", 64), 1.7) }),
     carpet: standard("#ffffff", 0.98, { map: tile(speckle("#5b6b7d", ["#6d7e91", "#4c5b6c", "#7d8da0"], 9000), 1.4) }),
     rug: standard("#ffffff", 1, { map: tile(speckle("#c9bfae", ["#ddd4c5", "#b3a892", "#a4977f"], 9000), 1) }),
     wall: standard("#dfe3e4", 0.92),
     partition: standard("#3a4f6a", 0.85),
-    wood: standard("#ffffff", 0.5, { map: tile(wood("#a9764a", "#5f3c20", 128), 1.3) }),
+    wood: standard("#ffffff", 0.5, { map: tile(wood("#b08358", "#6a4629", 128), 1.3) }),
     slat: standard("#ffffff", 0.6, { map: tile(wood("#8f6139", "#4e3019", 256), 0.9) }),
     metal: standard("#aab3bb", 0.32, { metalness: 0.85 }),
     charcoal: standard("#262d37", 0.55, { metalness: 0.25 }),
     plastic: standard("#12171e", 0.38),
     white: standard("#f2f3f1", 0.45),
     fabric: standard("#3d4c60", 0.95),
+    felt: standard("#ffffff", 1, { map: tile(speckle("#5d6f84", ["#6b7d92", "#52637a", "#75869a"], 5000), 0.8) }),
     cream: standard("#d8cfc0", 0.95),
     cardboard: standard("#c1935f", 0.9),
     leaf: standard("#4c8a55", 0.7),

@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { List, MapPinned, RotateCcw, RotateCw, Scan, Settings as Gear, ZoomIn, ZoomOut } from "lucide-react";
+import { List, MapPinned, RotateCcw, RotateCw, Scan, Settings as Gear, X, ZoomIn, ZoomOut } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { recordingName, type BenchmarkReport } from "@/lib/benchmarks/types";
@@ -17,7 +17,7 @@ import { describe, Feed } from "../dashboard/Feed";
 import { Records } from "../dashboard/Records";
 import { Results } from "../dashboard/Results";
 import type { Simulation } from "../dashboard/use-simulation";
-import { displayMoney, OUTCOMES } from "../labels";
+import { ACTOR_NAMES, displayMoney, OUTCOMES } from "../labels";
 import { ViewSwitch } from "../ViewSwitch";
 import { CameraRig } from "./CameraRig";
 import { LabelPlacer, OverviewLabels, type LabelElements } from "./OverviewLabels";
@@ -60,6 +60,8 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
   const [locked, setLocked] = useState(false);
   const [journey, setJourney] = useState(0);
   const [following, setFollowing] = useState(false);
+  const [intro, setIntro] = useState(true);
+  const [showAll, setShowAll] = useState(false);
   const [showFeed, setShowFeed] = useState(false);
   const [seenResult, setSeenResult] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
@@ -102,6 +104,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
   const open = useCallback((id: PanelId) => {
     relock.current = document.pointerLockElement !== null;
     setPanel(id);
+    setIntro(false);
   }, []);
   const close = () => {
     setPanel(null);
@@ -113,6 +116,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
     (id: TargetId) => {
       relock.current = false;
       player.place(VIEWPOINTS[id]);
+      setIntro(false);
       setPanel(null);
       setFollowing(false);
       setJourney((n) => n + 1);
@@ -152,6 +156,17 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
   const follow = useFollow(following && running && !overview, data.active);
   useSound(settings, data.events);
 
+  const lastEvent = sim.events.findLast((e) => describe(e) !== null);
+  const news = lastEvent ? describe(lastEvent) : null;
+  const hint = running
+    ? "Starting the recovery."
+    : overview
+      ? "Drag to turn, scroll to zoom, choose a department to visit it."
+      : locked
+        ? "Press Esc to free the mouse."
+        : touch
+          ? "Drag to look, use the pad to walk."
+          : "Click the scene to look around. Follow the arrows to the red button, or cause a crisis from here.";
   const finish = sim.events.findLast((e) => e.type === "run_finished");
   const result = finish?.type === "run_finished" && finish.seq !== seenResult ? finish : null;
   const teamRuns = benchmark?.results.filter((r) => r.strategy === "team") ?? [];
@@ -172,7 +187,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
         <Canvas
           shadows={quality === "low" ? false : "soft"}
           dpr={[1, DPR[quality]]}
-          camera={{ fov: 62, near: 0.05, far: 90, position: [SPAWN.x, 1.65, SPAWN.z] }}
+          camera={{ fov: 62, near: 0.08, far: 170, position: [SPAWN.x, 1.65, SPAWN.z] }}
           gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener("webglcontextlost", (event) => {
@@ -242,15 +257,27 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
             </aside>
           )}
 
+          {intro && !target && !overview && sim.phase === "idle" && !showFeed && (
+            <section aria-label="Getting started" className={`pointer-events-auto absolute right-4 top-20 hidden w-72 rounded-lg p-4 md:block ${glass}`}>
+              <button type="button" aria-label="Hide getting started" onClick={() => setIntro(false)} className="absolute right-2 top-2 rounded p-1 hover:bg-white/15"><X aria-hidden="true" className="size-4" /></button>
+              <h2 className="pr-6 text-base font-semibold">You are the office manager</h2>
+              <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-white/85">
+                <li>Press <strong className="text-white">Cause a crisis</strong> and pick what goes wrong.</li>
+                <li>Watch the agents repair the shop.</li>
+                <li>Walk up to any desk and press E to see what that agent did.</li>
+              </ol>
+            </section>
+          )}
+
           {!overview && (
             <div aria-hidden="true" className={`absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/40 ${target ? "scale-150 bg-chaos" : "bg-white/90"}`} />
           )}
 
           <footer className="flex items-end justify-between gap-3">
-            <div className={`hidden w-40 shrink-0 rounded-lg p-1.5 md:block ${overview ? "invisible" : glass}`}>
-              <Minimap agents={data.agents} player={player} className="block w-full" />
+            <div className={`hidden w-52 shrink-0 rounded-lg p-1.5 md:block [&_[role=button]]:pointer-events-auto ${overview ? "invisible" : glass}`}>
+              <Minimap agents={data.agents} player={player} onGo={overview ? undefined : go} className="block w-full" />
             </div>
-            <div className="mx-auto flex min-w-0 max-w-2xl flex-1 flex-col items-center gap-2">
+            <div className="mx-auto flex min-w-0 max-w-3xl flex-1 flex-col items-center gap-2">
               {result && (
                 <div role="status" className="pointer-events-auto flex flex-wrap items-center gap-3 rounded-lg bg-paper px-4 py-3 text-ink shadow-xl">
                   <span>
@@ -264,22 +291,32 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
               {target && !overview && panel === null && (
                 <button type="button" onClick={() => open(target)} className={`rounded-full px-4 py-2 font-medium ${glass}`}>
                   <kbd className="mr-2 rounded border border-white/40 px-1.5 py-0.5 font-sans text-xs">E</kbd>
-                  {TARGET_NAMES[target].name}: {TARGET_NAMES[target].action}
+                  {TARGET_NAMES[target].prompt}
                 </button>
               )}
-              <div className={`flex w-full min-w-0 items-center gap-3 rounded-lg px-4 py-2 ${glass}`}>
-                <p aria-live="polite" className="min-w-0 flex-1 truncate" title={data.latest ?? undefined}>
-                  {data.latest ??
-                    (running
-                      ? "Starting the recovery."
-                      : overview
-                        ? "Drag to turn, scroll to zoom, choose a department to visit it."
-                        : locked
-                          ? "Press Esc to free the mouse."
-                          : touch
-                            ? "Drag to look, use the pad to walk."
-                            : "Click the scene to look around. Walk ahead to the red button to cause a crisis.")}
+              {sim.incident && !result && (
+                <p className={`max-w-full rounded-full px-4 py-1 text-white/85 ${glass}`}>
+                  <span className="font-semibold text-[#ff8b7d]">{sim.incident.title}</span>
+                  {running ? `. ${data.active ? `${ACTOR_NAMES[data.active]} is working` : "Recovery in progress"}.` : data.outcome ? `. ${OUTCOMES[data.outcome].title}.` : "."}
                 </p>
+              )}
+              <div className={`flex w-full min-w-0 items-center gap-3 rounded-lg px-4 py-2.5 ${glass}`}>
+                {news ? (
+                  <button
+                    type="button"
+                    aria-expanded={showAll}
+                    title={showAll ? "Show less" : "Show the whole message"}
+                    onClick={() => setShowAll(!showAll)}
+                    className={`min-w-0 flex-1 text-left leading-snug [overflow-wrap:anywhere] ${showAll ? "max-h-[40vh] overflow-y-auto" : "line-clamp-3"}`}
+                  >
+                    <span aria-live="polite">
+                      <strong className={`block font-semibold ${ON_DARK[news.tone] ?? ""}`}>{news.title}</strong>
+                      <span className="text-white/85">{news.body}</span>
+                    </span>
+                  </button>
+                ) : (
+                  <p className="min-w-0 flex-1 leading-snug">{hint}</p>
+                )}
                 {sim.recording && <span className="shrink-0 text-white/70">Recording</span>}
                 {running && !overview && (
                   <button type="button" aria-pressed={following} onClick={() => setFollowing(!following)} className="shrink-0 font-medium underline underline-offset-4">
@@ -293,7 +330,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
                 )}
               </div>
             </div>
-            <div className="hidden w-48 shrink-0 justify-end md:flex">
+            <div className="hidden w-52 shrink-0 justify-end md:flex">
               {overview && (
                 <div role="group" aria-label="Overview camera" className={`flex gap-1 rounded-lg p-1.5 ${glass}`}>
                   {OVERVIEW_BUTTONS.map(({ name, Icon, change }) => (
@@ -315,7 +352,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
           id={panel}
           onClose={close}
         >
-          {isAgent(panel) && <AgentPanel agent={data.agents[panel]} events={sim.events} />}
+          {isAgent(panel) && <AgentPanel agent={data.agents[panel]} events={sim.events} shop={sim.business} />}
           {panel === "manager" && (
             <div className="flex flex-col gap-6">
               {sim.incident && (
@@ -365,6 +402,9 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
     </div>
   );
 }
+
+/** The feed's colours, readable on the dark bar. */
+const ON_DARK: Record<string, string> = { "text-good": "text-[#5fd39a]", "text-warn": "text-[#f5c04f]", "text-bad": "text-[#ff8b7d]" };
 
 type OverviewAsk = { turn: number; zoom: number; reset: boolean };
 const OVERVIEW_BUTTONS = [

@@ -28,11 +28,12 @@ function Pulse({ message, still, far }: { message: Handoff; still: boolean; far:
     const end = new THREE.Vector3(to.x, 1.75, to.z + SEAT_Z);
     const over = (p: THREE.Vector3, side: number) => new THREE.Vector3(side * 2.7, 2.75, p.z + 0.5);
     const path = new THREE.CatmullRomCurve3([start, over(start, from.side), new THREE.Vector3((from.side + to.side) * 1.1, 2.9, (start.z + end.z) / 2 + 0.4), over(end, to.side), end], false, "centripetal");
-    return { curve: path, tube: new THREE.TubeGeometry(path, 64, 0.014, 6) };
-  }, [from, to]);
+    return { curve: path, tube: new THREE.TubeGeometry(path, 64, far ? 0.06 : 0.014, 6) };
+  }, [from, to, far]);
   const line = useMemo(() => new THREE.MeshBasicMaterial({ color: from.accent, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), [from]);
   const group = useRef<THREE.Group>(null);
   const card = useRef<THREE.Sprite>(null);
+  const rings = useRef<(THREE.Mesh | null)[]>([]);
   const age = useRef(0);
   const texture = useScreen(
     900,
@@ -75,11 +76,22 @@ function Pulse({ message, still, far }: { message: Handoff; still: boolean; far:
       if (i >= DOTS) return;
       const at = Math.max(0, travelled - i * 0.035);
       curve.getPointAt(at, child.position);
-      child.scale.setScalar(fade * (1 - i * 0.16) * (far ? 3.4 : 1));
+      child.scale.setScalar(fade * (1 - i * 0.16) * (far ? 4.6 : 1));
+    });
+    // The floor lights up at the sender first, then at the receiver when the message lands.
+    rings.current.forEach((ring, i) => {
+      if (!ring) return;
+      const since = t - (i && !still ? 1.7 : 0);
+      ring.visible = since > 0;
+      if (since <= 0) return;
+      const wave = still ? 1 : 1 + ((since * 0.9) % 1) * 0.35;
+      ring.scale.setScalar(wave);
+      (ring.material as THREE.MeshBasicMaterial).opacity = fade * (still ? 0.8 : 1.3 - ((since * 0.9) % 1));
     });
     if (card.current) {
       curve.getPointAt(0.5, card.current.position);
-      card.current.position.y += far ? 1.4 : -0.42;
+      if (far) card.current.position.set(0, 3.4, Math.max(card.current.position.z, -2.4) + 2.4); // Over the corridor, clear of the names.
+      else card.current.position.y -= 0.42;
       card.current.material.opacity = fade;
     }
   });
@@ -93,8 +105,14 @@ function Pulse({ message, still, far }: { message: Handoff; still: boolean; far:
         </mesh>
       ))}
       <mesh geometry={tube} material={line} />
-      <sprite ref={card} scale={far ? [6, 1.267, 1] : [1.75, 0.37, 1]}>
-        <spriteMaterial map={texture} transparent opacity={0} depthWrite={false} toneMapped={false} />
+      {[from, to].map((place, i) => (
+        <mesh key={place.role} ref={(node) => void (rings.current[i] = node)} position={[place.x, 0.07, place.z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
+          <ringGeometry args={[1.75, 1.9, 56]} />
+          <meshBasicMaterial color={place.accent} transparent opacity={0} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+      <sprite ref={card} renderOrder={10} scale={far ? [10.4, 2.2, 1] : [1.75, 0.37, 1]}>
+        <spriteMaterial map={texture} transparent opacity={0} depthWrite={false} depthTest={!far} toneMapped={false} />
       </sprite>
     </group>
   );

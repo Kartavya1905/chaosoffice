@@ -5,18 +5,18 @@ import { useFrame } from "@react-three/fiber";
 import { memo, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { BenchmarkReport } from "@/lib/benchmarks/types";
-import { CUBICLE, DEPARTMENT_LIST, DEPARTMENTS, MANAGER, MEETING, OFFICE, SEAT_Z, TARGETS, type TargetId } from "@/lib/immersive/office-config";
+import { CUBICLE, DEPARTMENT_LIST, DEPARTMENTS, DIRECTORY, MANAGER, MEETING, OBSTACLES, OFFICE, SEAT_Z, TARGETS, type TargetId } from "@/lib/immersive/office-config";
 import type { Quality } from "@/lib/immersive/settings";
 import { handoffs, isBusy, type AgentVisual } from "@/lib/immersive/state-adapter";
 import type { AgentRole, ExecutionEvent } from "@/types/domain";
 import { ACTOR_NAMES } from "../labels";
 import { AgentCharacter } from "./AgentCharacter";
 import { buildOffice } from "./build-office";
-import { createMaterials, disposeMaterials } from "./materials";
+import { contactShadow, createMaterials, disposeMaterials } from "./materials";
 import type { Player } from "./player";
 import { Pulses } from "./Pulses";
 import { Surface, useScreen } from "./ScreenSurface";
-import { drawActivity, drawBenchmark, drawBrand, departmentRecords, drawBusinessWall, drawChip, drawDepartment, drawDirectory, drawManager, drawSign, type WallData } from "./screens";
+import { drawActivity, drawBenchmark, drawBrand, departmentRecords, drawBusinessWall, drawChip, drawDepartment, drawDirectory, drawGate, drawGuide, drawManager, drawPrint, drawSign, type WallData } from "./screens";
 
 export interface OfficeData extends WallData {
   events: ExecutionEvent[];
@@ -42,6 +42,9 @@ export function OfficeScene({ data, quality, overview, target, player, still, on
       <color attach="background" args={["#18263a"]} />
       <Lights quality={quality} />
       <Building shadows={quality !== "low"} />
+      <ContactShadows />
+      {overview && <Ground />}
+      {!data.incident && !data.running && !overview && <Surface size={[1.1, 13.5]} position={[0, 0.045, 1.4]} rotation={[-Math.PI / 2, 0, 0]} density={60} transparent draw={drawGuide} />}
       <Signs benchmark={data.benchmark} />
       <MainDisplays data={data} />
       {DEPARTMENT_LIST.map(({ role }) => (
@@ -91,6 +94,60 @@ const Building = memo(function Building({ shadows }: { shadows: boolean }) {
   );
 });
 
+/** Soft dark patches under everything that stands on the floor, taken from the floor plan. One draw call. */
+const ContactShadows = memo(function ContactShadows() {
+  const texture = useMemo(() => contactShadow(), []);
+  const things = useMemo(() => OBSTACLES.filter((o) => !o.glass && o.min[0] > -OFFICE.halfWidth && o.max[0] < OFFICE.halfWidth && o.max[2] < OFFICE.front && o.min[2] > OFFICE.back), []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <instancedMesh
+      args={[undefined, undefined, things.length]}
+      renderOrder={1}
+      ref={(mesh) => {
+        if (!mesh) return;
+        const place = new THREE.Object3D();
+        place.rotation.x = -Math.PI / 2;
+        things.forEach(({ min, max }, i) => {
+          place.position.set((min[0] + max[0]) / 2, 0.041, (min[2] + max[2]) / 2);
+          // The dark middle of the picture is a little over half its width.
+          place.scale.set((max[0] - min[0]) * 1.25 + 0.55, (max[2] - min[2]) * 1.25 + 0.55, 1);
+          place.updateMatrix();
+          mesh.setMatrixAt(i, place.matrix);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.computeBoundingSphere();
+      }}
+    >
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial map={texture} transparent opacity={0.5} depthWrite={false} />
+    </instancedMesh>
+  );
+});
+
+/** From above, the building stands on a softly lit plate instead of floating in the dark. */
+const Ground = memo(function Ground() {
+  return (
+    <Surface
+      size={[120, 120]}
+      position={[0, -0.12, -2]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      density={6}
+      draw={(p) => {
+        const glow = p.c.createRadialGradient(p.w / 2, p.h / 2, 40, p.w / 2, p.h / 2, p.w / 2);
+        glow.addColorStop(0, "#4a627f");
+        glow.addColorStop(0.32, "#30455f");
+        glow.addColorStop(0.7, "#18263a");
+        p.c.fillStyle = glow;
+        p.c.fillRect(0, 0, p.w, p.h);
+        p.c.shadowColor = "rgba(5,10,18,0.9)";
+        p.c.shadowBlur = 26;
+        p.c.fillStyle = "#141f30";
+        p.c.fillRect(p.w / 2 - 11.4 * 6, p.h / 2 - 13.4 * 6, 22.8 * 6, 26.8 * 6);
+      }}
+    />
+  );
+});
+
 const Lights = memo(function Lights({ quality }: { quality: Quality }) {
   return (
     <>
@@ -127,9 +184,12 @@ const Lights = memo(function Lights({ quality }: { quality: Quality }) {
 const Signs = memo(function Signs({ benchmark }: { benchmark: BenchmarkReport | null }) {
   return (
     <>
-      <Surface size={[4.7, 1.22]} position={[-6.35, 2.35, 4.5]} density={1050 / 4.7} draw={drawBrand} transparent />
-      <Surface size={[5, 0.5]} position={[0, 3.22, 4.52]} density={200} transparent draw={(p) => drawSign(p, "Meet the AI workforce", "#fff7ea", 58)} />
-      <Surface size={[0.82, 1.72]} position={[3.1, 0.99, 5.351]} density={650} draw={drawDirectory} />
+      <Surface size={[2.7, 1.9]} position={[-5.3, 2.15, 4.5]} density={300} draw={drawBrand} transparent />
+      <Surface size={[5, 0.5]} position={[0, 3.215, 4.52]} density={240} transparent draw={drawGate} />
+      {([0, 1, 2] as const).map((i) => (
+        <Surface key={i} size={[2.4, 1.6]} position={[-0.6 - i * 3, 1.85, OFFICE.front - 0.066]} rotation={[0, Math.PI, 0]} density={300} lit={false} draw={(p) => drawPrint(p, i)} />
+      ))}
+      <Surface size={[0.82, 1.72]} position={[DIRECTORY.x, 0.99, DIRECTORY.z + 0.051]} density={650} draw={drawDirectory} />
       <Surface size={[4.08, 1.86]} position={[MEETING.x, 1.75, MEETING.z + CUBICLE.wallZ + 0.16]} density={300} draw={(p) => drawBenchmark(p, benchmark)} version={benchmark} />
       <Surface size={[3, 0.3]} position={[MEETING.x, 2.86, MEETING.z + CUBICLE.wallZ + 0.09]} density={300} transparent draw={(p) => drawSign(p, "Meeting room", "#eef4f8", 58)} />
       {DEPARTMENT_LIST.map(({ role, x, z, side, accent }) => (
@@ -181,14 +241,19 @@ function Department({ agent, data, lamp, overview, player, still, onVisit }: Dep
           <planeGeometry args={[2.72, 1.6]} />
           <meshBasicMaterial map={figures} toneMapped={false} />
         </mesh>
-        {([[-1, figures], [1, doing]] as const).map(([s, map]) => (
-          <group key={s} position={[s * 0.76, 0.76, 0.46]} rotation={[0, Math.PI + s * 0.42, 0]}>
+        {/* What the agent is doing, large enough to read from the corridor. */}
+        <mesh position={[side * 2.14, 1.78, CUBICLE.wallZ + 0.194]}>
+          <planeGeometry args={[1.62, 0.971]} />
+          <meshBasicMaterial map={doing} toneMapped={false} />
+        </mesh>
+        {([[-1, figures, 0.76], [1, doing, 0.76], ...(role === "operations" ? [[side, figures, 1.17] as const] : [])] as const).map(([s, map, y]) => (
+          <group key={`${s}${y}`} position={[s * 0.76, y, 0.46]} rotation={[0, Math.PI + s * 0.42, 0]}>
             <mesh position={[0, 0.326, 0]}>
               <planeGeometry args={[0.605, 0.362]} />
               <meshBasicMaterial map={map} toneMapped={false} />
             </mesh>
             {/* A lit badge on the back, facing the visitor. */}
-            <mesh position={[0, 0.326, -0.0615]} rotation={[0, Math.PI, 0]}>
+            <mesh visible={y < 1} position={[0, 0.326, -0.0615]} rotation={[0, Math.PI, 0]}>
               <circleGeometry args={[0.045, 28]} />
               <meshBasicMaterial color={accent} toneMapped={false} />
             </mesh>

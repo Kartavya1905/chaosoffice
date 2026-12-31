@@ -26,14 +26,14 @@ const KEYS: Record<string, [axis: "forward" | "right", amount: number]> = {
   KeyA: ["right", -1],
 };
 const TURNS: Record<string, number> = { ArrowLeft: 1, ArrowRight: -1 };
-const OVERVIEW_TARGET = new THREE.Vector3(0, 0, -1.2);
+const OVERVIEW_TARGET = new THREE.Vector3(-0.6, 0, 0.2);
 /** Direction the overview looks from: slightly to one side, so walls and depth can be read. */
-const OVERVIEW_FROM = new THREE.Vector3(3.1, 18.4, 13.6).normalize();
-const OVERVIEW_FOV = 40;
+const OVERVIEW_FROM = new THREE.Vector3(3.9, 14, 15).normalize();
+const OVERVIEW_FOV = 28;
 const WALK_FOV = 62;
 const MOVE_SECONDS = 1.1;
-const MIN_DISTANCE = 14;
-const MAX_DISTANCE = 90;
+const MIN_DISTANCE = 18;
+const MAX_DISTANCE = 120;
 
 interface Props {
   overview: boolean;
@@ -61,7 +61,7 @@ export function CameraRig({ overview, follow, onFollowEnd, player, pad, active, 
   const keys = useRef(new Set<string>());
   const target = useRef<TargetId | null>(null);
   const trip = useRef({ time: MOVE_SECONDS, from: new THREE.Vector3(), fov: WALK_FOV, turn: new THREE.Quaternion(), overview: null as boolean | null });
-  const spare = useRef({ dir: new THREE.Vector3(), euler: new THREE.Euler(0, 0, 0, "YXZ"), quat: new THREE.Quaternion(), pos: new THREE.Vector3(), look: new THREE.Matrix4(), checked: 0, stride: 0 });
+  const spare = useRef({ dir: new THREE.Vector3(), euler: new THREE.Euler(0, 0, 0, "YXZ"), quat: new THREE.Quaternion(), pos: new THREE.Vector3(), look: new THREE.Matrix4(), checked: 0, stride: 0, forward: 0, right: 0 });
   const live = useRef({ active, settings, onUse, onFollowEnd, follow });
   useEffect(() => {
     live.current = { active, settings, onUse, onFollowEnd, follow };
@@ -201,6 +201,13 @@ export function CameraRig({ overview, follow, onFollowEnd, player, pad, active, 
         turning += TURNS[key] ?? 0;
       }
       if (turning) player.look(-turning * delta * 1.9, 0);
+      // Ease in and out of a walk over about a tenth of a second.
+      const push = Math.max(1, Math.hypot(forward, right));
+      const ease = 1 - Math.exp(-delta * 16);
+      s.forward += (forward / push - s.forward) * ease;
+      s.right += (right / push - s.right) * ease;
+      forward = s.forward;
+      right = s.right;
       const length = Math.hypot(forward, right);
       if (length > 0.01) {
         const running = keys.current.has("ShiftLeft") || keys.current.has("ShiftRight");
@@ -265,11 +272,13 @@ const corner = new THREE.Vector3();
 /** The closest view that shows the whole office, leaving room for the bars and the names beside it. */
 function overviewPose(out: THREE.Vector3, width: number, height: number) {
   const roomX = Math.max(0.55, 1 - 330 / width);
-  const roomY = Math.max(0.6, 1 - 150 / height);
+  const top = 1 - 130 / height;
+  // The notice and the result sit at the bottom.
+  const bottom = 1 - 220 / height;
   probe.aspect = width / height;
   probe.updateProjectionMatrix();
   let near = 12;
-  let far = 90;
+  let far = 120;
   for (let i = 0; i < 12; i += 1) {
     const distance = (near + far) / 2;
     probe.position.copy(OVERVIEW_FROM).multiplyScalar(distance).add(OVERVIEW_TARGET);
@@ -277,7 +286,7 @@ function overviewPose(out: THREE.Vector3, width: number, height: number) {
     probe.updateMatrixWorld();
     const fits = CORNERS.every((c) => {
       corner.copy(c).project(probe);
-      return Math.abs(corner.x) < roomX && Math.abs(corner.y) < roomY;
+      return Math.abs(corner.x) < roomX && corner.y < Math.max(0.6, top) && corner.y > -Math.max(0.5, bottom);
     });
     if (fits) far = distance;
     else near = distance;

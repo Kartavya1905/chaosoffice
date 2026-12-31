@@ -130,7 +130,8 @@ function Character({ agent, player, still }: CharacterProps) {
     headYaw: 0,
     headPitch: 0,
     headRoll: 0,
-    nod: 0,
+    pleasedAt: -9,
+    mood: "calm" as Mood,
     left: new THREE.Vector3(-0.13, 0.8, 0.5),
     right: new THREE.Vector3(0.13, 0.8, 0.5),
     goal: new THREE.Vector3(),
@@ -153,6 +154,10 @@ function Character({ agent, player, still }: CharacterProps) {
       s.typingUntil = now + TYPING_SECONDS;
     }
     const mood = moodOf(agent.status, now < s.typingUntil);
+    if (mood !== s.mood) {
+      if (mood === "pleased") s.pleasedAt = now;
+      s.mood = mood;
+    }
     const ease = 1 - Math.exp(-delta * 7);
 
     // Ambient life: breathing, a slow look around, and noticing a visitor nearby.
@@ -200,6 +205,9 @@ function Character({ agent, player, still }: CharacterProps) {
         left.set(-0.24, 0.79, 0.4);
         break;
     }
+    // Two nods when the work is done.
+    const done = now - s.pleasedAt;
+    if (!still && done < 1.6) pitch += Math.sin(done * 7.8) * 0.16;
     s.lean += (lean - s.lean) * ease;
     s.turn += (turn - s.turn) * ease;
     s.headYaw += (yaw - s.headYaw) * ease * 0.7;
@@ -235,7 +243,11 @@ function Character({ agent, player, still }: CharacterProps) {
     eyes.current.scale.y += (blink * open - eyes.current.scale.y) * Math.min(1, delta * 18);
     s.color.set(mood === "problem" ? "#ff8a78" : mood === "pleased" ? "#9ff5c6" : isBusy(agent.status) ? "#ffe2a6" : "#bdf0ff");
     m.eyes.color.lerp(s.color, ease);
-    if (smile.current) smile.current.rotation.z = mood === "problem" ? 0 : Math.PI;
+    if (smile.current) {
+      smile.current.rotation.z = mood === "problem" ? 0 : Math.PI;
+      // The mouth moves only while a recorded message is being handed over.
+      smile.current.scale.y = mood === "talking" && !still ? 0.55 + Math.abs(Math.sin(t * 9)) * 0.9 : mood === "typing" || mood === "focus" ? 0.45 : 1;
+    }
   });
 
   const armParts = (key: "left" | "right") => {
@@ -247,7 +259,20 @@ function Character({ agent, player, still }: CharacterProps) {
         <mesh ref={store("shoulder")} geometry={g.joint} material={m.coat} scale={1.22} castShadow />
         <mesh ref={store("upper")} geometry={g.upper} material={m.coat} castShadow />
         <mesh ref={store("elbow")} geometry={g.joint} material={m.joint} scale={0.86} />
-        <mesh ref={store("lower")} geometry={g.lower} material={m.shell} castShadow />
+        <mesh ref={store("lower")} geometry={g.lower} material={m.shell} castShadow>
+          {/* A cuff in the department's colour, just above the wrist. */}
+          <mesh geometry={g.tube} material={m.accent} position={[0, LOWER / 2 - 0.055, 0]} scale={[0.0445, 0.026, 0.0445]} />
+          {role === "inventory" && key === "left" && (
+            <group position={[0, 0.02, 0.05]}>
+              <mesh material={m.dark}>
+                <boxGeometry args={[0.07, 0.12, 0.028]} />
+              </mesh>
+              <mesh material={m.eyes} position={[0, 0, 0.0155]}>
+                <planeGeometry args={[0.052, 0.09]} />
+              </mesh>
+            </group>
+          )}
+        </mesh>
         <group ref={store("hand")}>
           <mesh geometry={g.palm} material={m.shell} castShadow />
           {[-0.024, 0, 0.024].map((fx) => (
@@ -274,8 +299,13 @@ function Character({ agent, player, still }: CharacterProps) {
           <mesh geometry={g.torso} material={m.coat} position={[0, 0.29, 0]} castShadow />
           <Clothes role={role} g={g} m={m} />
           <mesh geometry={g.tube} material={m.joint} position={[0, 0.555, 0]} scale={[0.052, 0.09, 0.052]} />
+          <mesh geometry={g.tube} material={m.dark} position={[0, 0.527, 0]} scale={[0.08, 0.022, 0.075]} />
+          {/* A small light on the chest shows the same colour as the eyes. */}
+          <mesh geometry={g.disc} material={m.eyes} position={[-0.115, 0.4, 0.133]} rotation={[Math.PI / 2, 0, 0]} scale={[0.3, 0.5, 0.3]} />
           <group ref={head} position={[0, 0.72, 0.01]}>
             <mesh geometry={g.head} material={m.shell} castShadow />
+            {/* The face is a screen set into a bezel. */}
+            <mesh geometry={g.face} material={m.joint} position={[0, -0.005, 0.128]} scale={[1.055, 1.08, 1]} />
             <mesh geometry={g.face} material={m.dark} position={[0, -0.005, 0.135]} />
             <group ref={eyes} position={[0, 0.015, 0.158]}>
               <mesh geometry={g.eye} material={m.eyes} position={[-0.062, 0, 0]} />

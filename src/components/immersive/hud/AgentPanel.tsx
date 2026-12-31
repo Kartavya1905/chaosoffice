@@ -1,8 +1,10 @@
 import { DEPARTMENTS } from "@/lib/immersive/office-config";
 import { departmentOf, STATUS_LABELS, type AgentVisual } from "@/lib/immersive/state-adapter";
 import { toolLabel } from "@/lib/tools/labels";
-import type { AgentRole, ExecutionEvent } from "@/types/domain";
+import type { AgentRole, BusinessState, ExecutionEvent } from "@/types/domain";
 import { ACTOR_NAMES } from "../../labels";
+import { drawDepartment, type Pen } from "../screens";
+import { ScreenPicture } from "./ScreenPicture";
 
 const JOBS: Record<AgentRole, string> = {
   inventory: "Finds shortages, holds stock for orders and books in deliveries.",
@@ -26,7 +28,7 @@ function Facts({ title, items, empty }: { title: string; items: React.ReactNode[
 }
 
 /** Everything recorded about one agent. The words are the run's own; nothing is added. */
-export function AgentPanel({ agent, events }: { agent: AgentVisual; events: ExecutionEvent[] }) {
+export function AgentPanel({ agent, events, shop }: { agent: AgentVisual; events: ExecutionEvent[]; shop: BusinessState }) {
   const { role } = agent;
   const mine = events.filter((event) => departmentOf(event) === role);
   const received = events.flatMap((e) => (e.type === "handoff" && e.to === role && e.from !== role ? [e] : []));
@@ -53,6 +55,7 @@ export function AgentPanel({ agent, events }: { agent: AgentVisual; events: Exec
           </div>
         ))}
       </dl>
+      <ScreenPicture label={`${ACTOR_NAMES[role]} records on screen now`} draw={(pen: Pen) => drawDepartment(pen, role, shop, events)} />
       {agent.task && <Facts title="Called because" items={[agent.task]} empty="" />}
       {verification?.type === "verification" && (
         <Facts
