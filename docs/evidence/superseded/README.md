@@ -1,5 +1,11 @@
 # Superseded runs
 
+## `before-timing-facts`: the first published benchmark
+
+Eighteen complete runs from 31 December 2026: fixed rules 5 of 6, one agent 4 of 6, AI team 3 of 6. They were replaced because the agents were missing facts they needed, such as the hour by which stock had to arrive. [BENCHMARKS.md](../../BENCHMARKS.md) lists every change. All 18 runs were then repeated.
+
+## Earlier attempts
+
 These runs are not in the published table. They were made before two changes, and every AI run was then repeated from the beginning.
 
 | Run | Result | Why it was replaced |

@@ -54,3 +54,14 @@ Rollback point: tag `pre-immersive`. Work happened on `feature/immersive-threejs
 - Defect found and fixed by the check: leaving the 3D view was mistaken for a graphics failure and locked the visitor into the dashboard
 - Defects found in pictures and fixed: dark ceiling, cut-off sign, monitors and lamps hiding agents, flickering jackets, camera passing through walls while following
 - Frame rate and scores: [IMMERSIVE_FINAL_AUDIT.md](IMMERSIVE_FINAL_AUDIT.md)
+
+## Final refinement (31 December 2026)
+
+Rollback point: tag `pre-refinement`. Evidence: [TEST_REPORT.md](TEST_REPORT.md).
+
+- The React unmount error was reproduced on the old code (15 times in 27 switches), traced to Drei's `Html` labels and fixed (0 in 54)
+- Overloaded AI models are now rested and replaced instead of being asked repeatedly; 20 real AI runs on the live app, none finished by fixed rules
+- Agents were given facts they had been missing. New benchmark: fixed rules 5 of 6, one agent 6 of 6, team 5 of 6, none repeated, every verdict confirmed by replay. The old 18 runs are kept
+- The office got a new entrance view, wall panels, shelves, prints, soft shadows under furniture, a live screen for each agent, clearer messages, a closer overview and notices that show their full text
+- Found and fixed on the way: opening the overview from a link showed a tiny office with overlapping names
+- 185 of 185 tests, CI, smoke test and browser checks pass on the live version

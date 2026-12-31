@@ -36,4 +36,24 @@ Every milestone is tested, recorded in [PROGRESS.md](PROGRESS.md) and committed 
 | U12 | Deployment | Done |
 | U13 | Documentation, pictures and audit | Done |
 
+## Final refinement
+
+| # | Objective | Status |
+| --- | --- | --- |
+| R01 | React unmount error | Done; reproduced, fixed and checked |
+| R02 | AI reliability | Done |
+| R03 | Entrance, camera and getting started | Done |
+| R04 | Walls, furniture, materials and light | Done |
+| R05 | Agents | Done |
+| R06 | Event-driven animation | Done |
+| R07 | Live screens | Done |
+| R08 | Messages | Done |
+| R09 | Overview | Done |
+| R10 | On-screen information and map | Done |
+| R11 | All scenarios and a new benchmark | Done |
+| R12 | Regression and performance | Done; High needs a stronger graphics card |
+| R13 | Visual audit | Done |
+| R14 | Deployment | Done |
+| R15 | Submission pack | Done; video deferred |
+
 **Demo video: `DEFERRED — AWAITING EXPLICIT USER APPROVAL`.** No recording, narration, editing or upload happens before that approval.

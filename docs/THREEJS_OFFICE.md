@@ -16,7 +16,7 @@ A first-person office where every screen, movement and message comes from the ru
 | C | Dashboard |
 | Esc | Release the mouse, or close a panel |
 
-Touch screens get a thumb pad. Everything can also be reached with buttons, without walking.
+The overview has buttons to turn, zoom and fit the whole office. Touch screens get a thumb pad. Everything can also be reached with buttons, without walking.
 
 ## How it is connected
 
@@ -45,6 +45,7 @@ flowchart LR
 | `components/immersive/build-office.ts`, `kit.ts` | Furniture, merged into one mesh per material |
 | `components/immersive/AgentCharacter.tsx` | The five agents and their movement |
 | `components/immersive/screens.ts` | Everything drawn on a screen |
+| `components/immersive/OverviewLabels.tsx` | Names over the office from above: page elements moved by the scene |
 | `components/immersive/CameraRig.tsx` | Walking, overview and follow camera |
 | `components/immersive/ImmersiveOffice.tsx` | On-screen controls and panels |
 
@@ -52,11 +53,11 @@ flowchart LR
 
 | Level | What it adds |
 | --- | --- |
-| Low | No shadows or desk lamps, normal resolution |
+| Low | Soft patches under furniture, no sun shadows or desk lamps, normal resolution |
 | Medium | Sun shadows, coloured desk light, up to 1.5× resolution |
 | High | Contact shadows, glow, up to 2× resolution |
 
-Automatic starts at Medium, moves down below 40 frames a second and tries High once above 57. Screens repaint only when their records change, for at most a few milliseconds per frame, and shadows are redrawn every eighth frame.
+Automatic starts at Medium, moves down below 36 frames a second and tries High once above 57. Screens repaint only when their records change, for at most a few milliseconds per frame, and sun shadows are redrawn every twelfth frame.
 
 ## When 3D is not possible
 
@@ -66,4 +67,4 @@ Automatic starts at Medium, moves down below 40 frames a second and tries High o
 
 ## Checks
 
-`npm run check:office -- <address>` drives a real browser through all of the above. `npx tsx scripts/frame-rate.mts <address>` measures frame rates.
+`npm run check:office -- <address>` drives a real browser through all of the above. `npx tsx scripts/switch-check.mts <address>` switches views with real input; run it on `npm run dev`, where React reports lifecycle mistakes. `npx tsx scripts/frame-rate.mts <address>` measures frame rates. Do not use Drei's `Html` in this scene: it caused the React error described in [TEST_REPORT.md](TEST_REPORT.md).

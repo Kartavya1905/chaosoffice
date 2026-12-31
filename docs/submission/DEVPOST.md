@@ -39,14 +39,14 @@ You are the office manager in a 3D office you can walk through. Press the red bu
 
 ## Error handling
 
-Timed-out tools are retried twice. Repeating a payment never charges twice. Malformed model output is sent back with a correction. If the model stops answering, fixed rules can finish the job, and the run says so. If a visitor leaves, the run still finishes and is saved.
+Timed-out tools are retried twice. Repeating a payment never charges twice. Malformed model output is sent back with a correction. If an AI model is overloaded, the next one takes that decision, and a model that keeps failing is rested instead of being asked again and again. If none answers in time, fixed rules can finish the job, and the run says so. If a visitor leaves, the run still finishes and is saved.
 
 ## Challenges we ran into
 
 - **Agents that waited for nothing.** In one live run Operations stood by for a delivery, not knowing that receiving it is what moves time forward. The run stopped at four of eight orders. We clarified the instructions and gave agents a second try.
 - **A baseline that was too weak.** Our first single agent saw less of the work than the team did, so we gave it the same list and the same patience. The replaced runs are kept in the repository.
 - **Free AI capacity.** The larger free models often stalled. The app now switches to another model, and every decision names the model that made it.
-
+- **React inside React.** Labels in the 3D view were small React apps of their own, and switching views tore them down in the middle of a render. Our first automated check missed it, because scripted clicks do not behave like real ones. With real mouse and keyboard input it failed 15 times in 27 switches, and we rebuilt the labels.
 - **A 3D office that tells the truth.** It would have been easy to animate busy-looking robots. Ours only act on recorded events, so a quiet agent looks quiet and a refused purchase looks like a problem.
 
 ## Accomplishments that we're proud of
@@ -57,17 +57,17 @@ Timed-out tools are retried twice. Repeating a payment never charges twice. Malf
 
 ## What we learned
 
-We measured all three approaches on the live app, once per disruption, and the AI team did not win:
+We measured all three approaches on the live app, once per disruption:
 
 | | Fixed rules | One AI agent | AI team |
 |---|---|---|---|
-| Fully recovered | 5 of 6 | 4 of 6 | 3 of 6 |
-| Orders delivered | 50 of 51 | 49 of 51 | 48 of 51 |
+| Fully recovered | 5 of 6 | 6 of 6 | 5 of 6 |
+| Orders delivered | 50 of 51 | 51 of 51 | 50 of 51 |
 | Bookkeeping rules broken | 0 | 0 | 0 |
 
-- More agents did not mean better recovery. The AI lost orders by buying replacement stock too late, not by breaking rules.
-- Guardrails matter more than good intentions: 44 agent tool calls were refused or failed, and the books stayed correct.
-- One run per case is a small sample, so we do not claim the single agent is better than the team.
+- **Better facts beat more agents.** Our first benchmark was worse: 4 of 6 for one agent, 3 of 6 for the team. The recordings showed agents buying stock too late, because nobody had told them when it was needed. We gave both the same missing facts, changed no rule or check, and measured everything again.
+- **Separate roles cut wasted attempts.** The single agent had 14 tool calls refused or failed; the team had 1. The books stayed correct in every run.
+- One run per case is a small sample, so we do not claim that one approach is better.
 
 Finding this out before giving agents real authority is what ChaosOffice is for.
 
@@ -87,6 +87,6 @@ Third-party components: Next.js, React, Three.js, React Three Fiber, Drei, Postp
 
 - Cover: `images/cover.png` (3:2)
 - Logo: `images/logo.png`
-- Gallery, 3D office: `images/office-entrance.jpg`, `office-corridor.jpg`, `office-overview.jpg`, `office-inventory.jpg`, `office-procurement.jpg`, `office-finance.jpg`, `office-operations.jpg`, `office-verification.jpg`, `office-manager.jpg`, `office-working.jpg`, `office-message.jpg`, `office-recovered.jpg`
+- Gallery, 3D office: `images/office-entrance.jpg`, `office-corridor.jpg`, `office-overview.jpg`, `office-inventory.jpg`, `office-procurement.jpg`, `office-finance.jpg`, `office-operations.jpg`, `office-verification.jpg`, `office-manager.jpg`, `office-crisis.jpg`, `office-working.jpg`, `office-message.jpg`, `office-recovered.jpg`, `office-result.jpg`
 - Gallery, dashboard: `images/start.png`, `images/agents-at-work.png`, `images/verdict.png`, `images/benchmark.png`, `images/phone.png`. The agent pictures show a recorded AI run, as the banner says
 - Video thumbnail: `images/thumbnail.png` (16:9)

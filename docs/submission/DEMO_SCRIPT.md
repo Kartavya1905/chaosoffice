@@ -1,6 +1,6 @@
 # Proposed demo video
 
-**Status: `DEFERRED — AWAITING EXPLICIT USER APPROVAL`.** Nothing here has been recorded.
+**Status: `DEFERRED — AWAITING EXPLICIT USER APPROVAL`.** Nothing here has been recorded. Shot by shot: [STORYBOARD.md](STORYBOARD.md).
 
 Target length: about 2 minutes 45 seconds, inside the 2 to 4 minute guidance.
 
@@ -12,7 +12,7 @@ Target length: about 2 minutes 45 seconds, inside the 2 to 4 minute guidance.
 | 0:50 | Walk to Finance and press E: decision, tool calls, result. | "Each agent can only ask for tools it is allowed to use. Procurement proposes, Finance approves, Procurement pays." |
 | 1:10 | A refused or retried call, whichever this run produced. | "Bad requests are refused before they touch the books, and the agent has to find another way." |
 | 1:30 | The operations wall, then the Verification desk and its seven checks. | "The agents do not grade themselves. Code recomputes cash, stock, approvals and orders. If they missed something, it says so." |
-| 1:50 | The benchmark screen in the meeting room. | "I measured all three approaches. Fixed rules fully recovered five of six disruptions, one agent four, and the AI team three. The team planned purchases badly, but no approach ever left the books wrong." |
+| 1:50 | The benchmark screen in the meeting room. | "I measured all three approaches. One agent recovered all six disruptions. The team and the fixed rules recovered five. My first version did worse, until the recordings showed what the agents had not been told." |
 | 2:15 | Architecture diagram from the README. | "The model proposes, code disposes. Every change goes through one validated tool layer." |
 | 2:35 | Back at the entrance, with the tagline and link. | "ChaosOffice. Break the business. Watch AI rebuild it." |
 

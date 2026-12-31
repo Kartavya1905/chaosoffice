@@ -45,9 +45,9 @@ flowchart TD
 - **Agents cannot grade themselves.** The verdict comes from code that recomputes cash, stock, approvals and orders from primary records.
 - **Failure is expected.** Timeouts are retried, payments cannot be charged twice, and every run has limits on turns, time, calls and tokens.
 - **The office only shows what happened.** Agents type, hand over and frown because of recorded events. Opening the 3D view makes no AI calls.
-- **Rules never pose as AI.** If the model stops answering, fixed rules can finish the job, and the run says so.
+- **Rules never pose as AI.** If one model is overloaded, the next one answers and the log names it. If none answers, fixed rules can finish the job, and the run says so.
 
-More detail: [architecture](docs/ARCHITECTURE.md), [3D office](docs/THREEJS_OFFICE.md), [data model](docs/DATA_MODEL.md), [benchmarks](docs/BENCHMARKS.md), [progress and test evidence](docs/PROGRESS.md).
+More detail: [architecture](docs/ARCHITECTURE.md), [3D office](docs/THREEJS_OFFICE.md), [data model](docs/DATA_MODEL.md), [benchmarks](docs/BENCHMARKS.md), [test report](docs/TEST_REPORT.md), [progress and test evidence](docs/PROGRESS.md).
 
 ## What we found
 
@@ -55,11 +55,13 @@ Each approach repaired the same six disruptions once, on the live app:
 
 | | Fixed rules | One AI agent | AI team |
 |---|---|---|---|
-| Fully recovered | 5 of 6 | 4 of 6 | 3 of 6 |
-| Orders delivered | 50 of 51 | 49 of 51 | 48 of 51 |
+| Fully recovered | 5 of 6 | 6 of 6 | 5 of 6 |
+| Orders delivered | 50 of 51 | 51 of 51 | 50 of 51 |
 | Bookkeeping rules broken | 0 | 0 | 0 |
 
-The AI team did not win. AI runs lost orders by buying replacement stock too late, not by breaking rules. This is a small sample; [method, limits and every recorded run](docs/BENCHMARKS.md).
+The single AI agent did best, the AI team matched the fixed rules, and the difference is one order. That is too close, on one run each, to call a winner.
+
+An earlier version of the agents did worse: 4 of 6 and 3 of 6. They were buying replacement stock too late because nobody told them when it was needed. Giving both the same missing facts helped more than adding agents did. [Method, limits and every recorded run](docs/BENCHMARKS.md).
 
 ## Run it locally
 
@@ -86,6 +88,7 @@ Sessions are saved to `.data/` locally. In production, connect a private Vercel 
 | `npm run smoke -- https://…` | Checks a running copy end to end |
 | `npm run benchmark` | Measures all three approaches and updates the app's table; `-- --url <address>` measures a running copy |
 | `npm run check:office -- <address>` | Checks walking, panels, view switching and fallbacks in a real browser |
+| `npx tsx scripts/switch-check.mts <address>` | Switches views with real input and fails on any browser or React error |
 | `npm run tour -- <address> <folder> high` | Walks through the 3D office and takes pictures |
 | `npm run screenshots -- <address>` | Retakes the dashboard screenshots with Microsoft Edge |
 
