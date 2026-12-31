@@ -12,7 +12,8 @@
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
     "probe": "tsx scripts/probe.mts",
     "benchmark": "tsx scripts/benchmark.mts",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "brand": "tsx scripts/brand-images.tsx"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.18",
     "typescript": "^5",

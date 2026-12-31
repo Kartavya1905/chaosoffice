@@ -1,36 +1,100 @@
 # Architecture
 
-> Status: design. PROGRESS.md records which parts exist.
+ChaosOffice is one Next.js application. A visitor's disruption starts a run on the server, and the run streams back as it happens.
 
 ```mermaid
 flowchart TD
-  UI[Dashboard] -->|disrupt| API[Simulation API]
-  API --> INC[Incident manager]
-  INC --> ORC[Orchestrator: bounded state machine]
-  ORC -->|picks from live state| AG[Inventory · Procurement · Finance · Operations · Verification]
-  AG -->|structured decision| MODEL[(One shared language model)]
-  AG -->|requested tool calls| EXEC[Tool layer: permission, schema, idempotency, faults, invariants]
-  EXEC --> STATE[(Versioned session state)]
-  STATE --> VER[Deterministic verification]
-  VER -->|corrective request| ORC
-  VER --> RES[Verdict and metrics]
-  EXEC --> LOG[Execution events]
-  ORC --> LOG
-  LOG -->|streamed| UI
-  RES --> UI
+  UI[Dashboard] -->|POST /api/runs| API[Run API]
+  API -->|new shop| INC[Incident]
+  INC --> ORC[Orchestrator]
+  ORC -->|next agent, chosen from live state| AG[Agent turn]
+  AG -->|role prompt, state, memory| MODEL[(One shared language model)]
+  MODEL -->|decision as JSON| AG
+  AG -->|tool calls| EXEC[Tool layer]
+  EXEC -->|copy, change, check, commit| STATE[(Session)]
+  STATE --> ORC
+  ORC -->|nothing left to do| VAG[Verification agent]
+  VAG -->|correction| ORC
+  VAG --> VER[Deterministic verification]
+  VER -->|verdict and metrics| UI
+  ORC -.->|model unavailable| RULES[Fixed rules, labelled]
+  RULES --> EXEC
+  STATE -->|conditional write each turn| STORE[(Blob, Supabase or local files)]
 ```
 
-## Decisions
+## One run, step by step
 
-1. **One Next.js application.** The simulation, orchestration and UI ship together; nothing here needs a second service.
-2. **The model proposes, code disposes.** A model returns a structured decision. The tool layer checks role, arguments, authorization and invariants before anything changes.
-3. **One model call can request several tools.** This keeps a run to a handful of calls, which matters on free inference quotas.
-4. **Routing follows state.** The orchestrator honours a sensible handoff, otherwise it looks at what is blocking recovery and activates the agent that can act.
-5. **Two kinds of verification.** The Verification agent reviews and can demand corrections, but the final verdict comes from deterministic checks no model can override.
-6. **The session is the unit of consistency.** Each session is one versioned document. A write succeeds only if the version is unchanged, which gives isolation and safe concurrency without cross-table transactions.
-7. **Runs stream over the request that starts them.** Work is bounded well under the hosting limit and state is saved at each turn, so a reload shows what really happened.
-8. **Providers are configuration.** Gemini, Vercel AI Gateway and local Ollama all speak the same chat-completions protocol, so one client serves all three.
+1. The API checks the request, creates a shop and applies the disruption. Words typed by a visitor are only ever mapped to a known disruption.
+2. The orchestrator lists the work the shop needs now and picks the most urgent item. A handoff from the previous agent is honoured if that agent really has work.
+3. The agent gets its role, the part of the state it needs, recent shared memory and any message addressed to it. It returns one decision: a summary, evidence, up to eight tool calls and a handoff.
+4. Each tool call passes through the tool layer. Results, including refusals, go into shared memory.
+5. When no agent can make progress, the Verification agent audits the result and may send work back, at most twice.
+6. Code computes the verdict: recovered, partly recovered or not recovered.
 
-## Limits on every run
+## The tool layer
 
-Agent turns, tool retries, wall-clock time, model calls and tokens are capped by environment settings. Reaching a cap ends the run as unresolved, never as success.
+[`executeTool`](../src/lib/tools/execute.ts) is the only path from an agent to the business. Every call goes through these steps in order:
+
+1. The tool exists and this role may use it.
+2. The arguments match a strict schema.
+3. Simulated outages apply. Only timeouts are retried, with growing pauses.
+4. The change is made to a **copy** of the state.
+5. Five bookkeeping rules are recomputed. If the call would break one, the copy is thrown away.
+6. The copy becomes the state and the event is recorded.
+
+Repeating a finished action returns the earlier result and charges nothing.
+
+## Who may do what
+
+| Agent | Reads | Changes |
+| --- | --- | --- |
+| Inventory | Stock and demand | Reserve or release stock |
+| Procurement | Supplier offers | Propose, withdraw and place purchases |
+| Finance | Budget and ledger | Approve or reject spending, reverse double charges |
+| Operations | Orders and deliveries | Ship orders, receive deliveries |
+| Verification | Everything it audits | Nothing |
+
+No single agent can propose, approve and pay for a purchase.
+
+## Verification
+
+[`verify`](../src/lib/verification/checks.ts) never reads what an agent said. It recomputes everything from primary records.
+
+- **Constraints:** cash equals the ledger and is not negative; spending is within budget; every purchase has exactly one matching approval; stock counts reconcile; each delivered order was paid once.
+- **Goals:** no duplicate charge remains; every order was delivered on time.
+
+"Recovered" needs all seven. If constraints hold but some orders were missed, the result is "partly recovered".
+
+## When things fail
+
+| Failure | Response |
+| --- | --- |
+| Supplier timeout | Up to two retries, then the agent sees the failure and must find another way |
+| Malformed model output | Asked again with a correction, up to three attempts |
+| Model rate limit | Waits as long as the service asks, if the run has time |
+| Model unavailable | Fixed rules finish the job; the feed, the result and the saved run say so |
+| Agent makes no progress | It is skipped until something changes |
+| Any limit reached | The run ends and is judged on what was really achieved |
+| Visitor leaves | The run finishes and is saved |
+| Save fails | The visitor is told the run was not stored |
+
+Turns, time, tool retries, model calls and tokens are all capped per run.
+
+## Model providers
+
+Gemini and Ollama speak the same chat-completions protocol, so one [client](../src/lib/providers/chat-completions.ts) serves both. The JSON schema sent with each request lists only the tools that agent may use.
+
+## Security
+
+- Secrets stay on the server, and error messages from the model service are never forwarded.
+- Session ids are random UUIDs, checked before they are used in a path. Anyone with the link can view that simulated run.
+- Requests from other sites are refused, body size is limited, and each address is limited to 12 runs in five minutes. That count is kept per server instance, so it slows abuse rather than guaranteeing a quota.
+- Agents have no shell, database, network or file access.
+- Responses carry a content security policy. It allows inline scripts, which Next.js needs for static configuration without nonces.
+
+## Decisions worth knowing
+
+- **One model call may request several tools.** That keeps a run to roughly ten calls, which matters on free quotas.
+- **A session is one document.** Its version, or the store's ETag, must be unchanged for a write to succeed. This gives atomic saves and isolation without multi-table transactions.
+- **Every run gets a new shop.** Runs cannot interfere, and all strategies start from identical conditions.
+- **Simulated time moves only when a delivery is received.** Choosing a slow supplier therefore has real consequences for deadlines.
