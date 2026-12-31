@@ -10,3 +10,23 @@ Newest last. Only results that were actually observed are recorded here.
 - Install reported 0 known vulnerabilities
 - Hackathon rules read from Devpost and recorded, including the deadline
 - Not done by choice: Cache Components is off, because all data is live
+
+## M02 to M05: shop, agents, orchestration and disruptions (30 December 2026)
+
+- 15 validated tools, role permissions, idempotent payments, five bookkeeping rules checked on every call
+- Five agents plus a single-agent baseline and a fixed-rules baseline, all on the same tool layer
+- Six disruptions, combinations, and custom text mapped to a known disruption
+- 77 of 77 tests passed after this work; 89 of 89 after the run API and storage
+- Fixed rules, one run each: supplier cancellation partly recovered (7 of 8 orders); demand surge (11 of 11), stock shortage, budget cut, payment timeout and double charge (8 of 8 each) recovered
+- Local model `qwen2.5:7b` was seen choosing real tools, being refused and adjusting. Those first two trial runs were stopped before they finished
+
+## M06: interface (30 December 2026)
+
+- Checked in a browser against the production build at 1440, 1024 and 375 pixels wide: no sideways scrolling, no console errors, saved runs survive a reload
+- Fixed during review: main button below the fold, feed not following new entries, phone scroll position, closing text that did not match the outcome
+- 92 of 92 tests passed
+
+## M08: hardening (30 December 2026)
+
+- 107 of 107 tests passed; type check and lint clean; `npm audit --omit=dev` reported 0 vulnerabilities
+- `scripts/smoke.mjs` passed against the local production build with fixed rules: security headers, all six disruptions in parallel, saved and isolated sessions, a run that outlives its visitor, bad input refused
