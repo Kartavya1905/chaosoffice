@@ -189,6 +189,6 @@ describe("model failures", () => {
 
 it("a solo agent may use every tool and stops once it is idle", async () => {
   const run = await start(["supplier_cancellation"], () => scriptedModel(() => turn()), { strategy: "solo" }).result;
-  expect(run.metrics!.agentTurns).toBe(2);
+  expect(run.metrics!.agentTurns).toBe(4);
   expect(run.outcome).toBe("unresolved");
 });

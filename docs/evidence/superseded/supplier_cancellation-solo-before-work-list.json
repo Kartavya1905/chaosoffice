@@ -1,0 +1,338 @@
+{
+ "id": "86727185-202b-467b-87a0-ae5c6cb06ac8",
+ "strategy": "solo",
+ "model": "qwen2.5:7b",
+ "incident": {
+  "id": "5a528efa-f54c-4ced-9e6d-977749054350",
+  "kinds": [
+   "supplier_cancellation"
+  ],
+  "title": "Supplier cancels",
+  "description": "Northwind stops trading and drops both deliveries on the way.",
+  "effects": [
+   "Northwind Supply stopped trading with the shop",
+   "PO-1 (10 × Desk lamp) was cancelled and $200.00 refunded",
+   "PO-2 (6 × Backpack) was cancelled and $174.00 refunded"
+  ],
+  "status": "unresolved"
+ },
+ "startedAt": "2026-12-31T05:09:35.103Z",
+ "status": "finished",
+ "outcome": "unresolved",
+ "metrics": {
+  "durationMs": 193078,
+  "ordersRecovered": 0,
+  "ordersTotal": 8,
+  "ordersLost": 0,
+  "spentCents": 0,
+  "toolCalls": 6,
+  "failedToolCalls": 2,
+  "successfulRetries": 0,
+  "constraintViolations": 0,
+  "modelCalls": 3,
+  "tokens": 4937,
+  "agentTurns": 3,
+  "simulatedHours": 0
+ },
+ "events": [
+  {
+   "type": "run_started",
+   "strategy": "solo",
+   "model": "qwen2.5:7b",
+   "title": "Supplier cancels",
+   "seq": 1,
+   "at": 0
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "Decide the next recovery step",
+   "seq": 2,
+   "at": 0
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "First, propose a purchase to cover the shortage of desk lamps and backpacks.",
+   "evidence": [
+    "Shortage of 8 desk lamps and 5 backpacks needs to be addressed.",
+    "Supplier brightline offers desk lamps at $23.00 each, arriving in 36 hours.",
+    "Supplier harbor offers desk lamps at $31.00 each, arriving in 8 hours."
+   ],
+   "seq": 3,
+   "at": 118102
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-1",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "brightline",
+    "productId": "lamp",
+    "quantity": 8
+   },
+   "seq": 4,
+   "at": 118102
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-1",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "summary": "PO-6: 8 × Desk lamp from Brightline Wholesale for $184.00, 36 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 5,
+   "at": 118102
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-2",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "harbor",
+    "productId": "backpack",
+    "quantity": 5
+   },
+   "seq": 6,
+   "at": 118102
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-2",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "summary": "PO-7: 5 × Backpack from Harbor Express for $215.00, 8 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 7,
+   "at": 118102
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "Decide the next recovery step",
+   "seq": 8,
+   "at": 118102
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Propose purchases to cover the shortages and ensure orders ship on time.",
+   "evidence": [
+    "The budget and cash are sufficient to cover the proposed purchases.",
+    "Orders with the earliest deadlines are prioritized for inventory reservation.",
+    "The shortage for lamps and backpacks needs to be addressed."
+   ],
+   "seq": 9,
+   "at": 169155
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-3",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "brightline",
+    "productId": "lamp",
+    "quantity": 14
+   },
+   "seq": 10,
+   "at": 169155
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-3",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "code": "NOT_NEEDED",
+   "message": "Desk lamp is already covered",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 11,
+   "at": 169155
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-4",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "harbor",
+    "productId": "backpack",
+    "quantity": 9
+   },
+   "seq": 12,
+   "at": 169155
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-4",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "code": "SUPPLIER_STOCK",
+   "message": "Harbor Express has only 6 units",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 13,
+   "at": 169155
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "Decide the next recovery step",
+   "seq": 14,
+   "at": 169155
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Address the shortage of backpacks and desk lamps by proposing new purchases.",
+   "evidence": [
+    "Backpack shortage of 5 units",
+    "Desk lamp shortage of 8 units",
+    "Remaining budget is $450.00"
+   ],
+   "seq": 15,
+   "at": 193077
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-5",
+   "actor": "solo",
+   "tool": "search_suppliers",
+   "args": {
+    "productId": "backpack"
+   },
+   "seq": 16,
+   "at": 193077
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-5",
+   "actor": "solo",
+   "tool": "search_suppliers",
+   "summary": "Brightline Wholesale: $33.00, 36 h, 10 units; Harbor Express: $43.00, 8 h, 6 units",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 1,
+   "seq": 17,
+   "at": 193078
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-6",
+   "actor": "solo",
+   "tool": "search_suppliers",
+   "args": {
+    "productId": "lamp"
+   },
+   "seq": 18,
+   "at": 193078
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-6",
+   "actor": "solo",
+   "tool": "search_suppliers",
+   "summary": "Brightline Wholesale: $23.00, 36 h, 20 units; Harbor Express: $31.00, 8 h, 10 units",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 19,
+   "at": 193078
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "unresolved",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$1200.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$0.00 of $450.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "0 purchases checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": false,
+      "detail": "Not delivered: ORD-1001, ORD-1002, ORD-1003, ORD-1004, ORD-1005, ORD-1006, ORD-1007, ORD-1008"
+     }
+    ],
+    "ordersFulfilled": 0,
+    "ordersTotal": 8
+   },
+   "final": true,
+   "seq": 20,
+   "at": 193078
+  },
+  {
+   "type": "run_finished",
+   "outcome": "unresolved",
+   "reason": "All work the agents could do is finished",
+   "metrics": {
+    "durationMs": 193078,
+    "ordersRecovered": 0,
+    "ordersTotal": 8,
+    "ordersLost": 0,
+    "spentCents": 0,
+    "toolCalls": 6,
+    "failedToolCalls": 2,
+    "successfulRetries": 0,
+    "constraintViolations": 0,
+    "modelCalls": 3,
+    "tokens": 4937,
+    "agentTurns": 3,
+    "simulatedHours": 0
+   },
+   "seq": 21,
+   "at": 193078
+  }
+ ],
+ "usedFallback": false
+}

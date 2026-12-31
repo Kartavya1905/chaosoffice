@@ -12,9 +12,11 @@ import { ModelError, type ModelProvider } from "@/lib/providers/provider";
 import { checkConstraints, verify } from "@/lib/verification/checks";
 import { LimitReached, RunContext, type RunLimits } from "./context";
 import { runPlaybook } from "./playbook";
-import { chooseNext } from "./routing";
+import { chooseNext, pendingWork } from "./routing";
 
 const MAX_CORRECTIONS = 2;
+/** As many unproductive turns in a row as the team gets: one per working role. */
+const MAX_SOLO_IDLE_TURNS = 4;
 
 /** One agent turn: decide, use tools, hand off. Returns whether anything changed. */
 async function takeTurn(run: RunContext, actor: Actor, reason: string) {
@@ -74,10 +76,16 @@ async function runTeam(run: RunContext, save: () => Promise<void>) {
   }
 }
 
+/**
+ * The single agent sees the same work list that routes the team, so the two
+ * differ in how the work is divided, not in what they are told.
+ */
 async function runSolo(run: RunContext, save: () => Promise<void>) {
   let idle = 0;
-  while (idle < 2) {
-    const { changed } = await takeTurn(run, "solo", "Decide the next recovery step");
+  while (idle < MAX_SOLO_IDLE_TURNS) {
+    const work = pendingWork(run.state).map((task) => task.reason);
+    if (!work.length) return;
+    const { changed } = await takeTurn(run, "solo", work.join("; "));
     await save();
     if (verify(run.state).outcome === "recovered") return;
     idle = changed ? 0 : idle + 1;

@@ -49,6 +49,29 @@
         "simulatedHours": 36
       },
       "finishedAt": "2026-12-31T05:09:35.098Z"
+    },
+    {
+      "scenario": "demand_surge",
+      "strategy": "rules",
+      "trial": 1,
+      "outcome": "recovered",
+      "reason": "All work the agents could do is finished",
+      "metrics": {
+        "durationMs": 9,
+        "ordersRecovered": 11,
+        "ordersTotal": 11,
+        "ordersLost": 0,
+        "spentCents": 33100,
+        "toolCalls": 32,
+        "failedToolCalls": 0,
+        "successfulRetries": 0,
+        "constraintViolations": 0,
+        "modelCalls": 0,
+        "tokens": 0,
+        "agentTurns": 0,
+        "simulatedHours": 36
+      },
+      "finishedAt": "2026-12-31T05:12:48.194Z"
     }
   ]
 }
