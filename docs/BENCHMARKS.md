@@ -34,6 +34,10 @@ Each cell shows the verdict, orders delivered and money spent.
 - **The safeguards worked.** No run left the books wrong.
 - **AI is still needed for one thing here:** turning a disruption described in words into something the shop can simulate.
 
+## After this benchmark
+
+On 31 December 2026 agents were also told, for each missing batch, which suppliers deliver in time, and Finance was shown which orders a late purchase would miss. The table above was measured **before** that and is unchanged. Seven later live runs, including one that was only partly recovered, are listed separately in [FINAL_COLLABORATIVE_AUDIT.md](FINAL_COLLABORATIVE_AUDIT.md).
+
 ## What changed since the first benchmark
 
 An earlier version scored 4 of 6 with one agent and 3 of 6 with the team. The recorded runs showed why:

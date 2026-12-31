@@ -26,7 +26,7 @@ Engineers test servers by breaking them on purpose. ChaosOffice does the same to
 
 You run a small simulated shop with eight orders waiting. Pick a disruption, stack several, or describe one in your own words. Then choose who repairs it: a team of five AI agents, one AI agent with every permission, or fixed rules with no AI.
 
-You are the office manager in a 3D office you can walk through. Press the red button, then visit any of the five agents at their desks: their screens show the live records, they type when they use a tool, and messages travel between desks when they hand work over. You can also watch from above or use a plain dashboard; all three show the same run. Every decision, tool call, refusal and retry is listed. At the end, code recomputes the books and gives a verdict: recovered, partly recovered or not recovered. A failed recovery is shown as failed.
+You are the office manager in a 3D office you can walk through. Press the red button, then visit any of the five agents at their desks: their screens show the live records, they type when they use a tool, and messages travel between desks when they hand work over. You can also watch from above or use a plain dashboard; all three show the same run. A label always says whether you are watching live AI, a recording, fixed rules or a fallback. Every decision, tool call, refusal and retry is listed. At the end, code recomputes the books and gives a verdict: recovered, partly recovered or not recovered. A failed recovery is shown as failed.
 
 ## How we built it
 
@@ -39,7 +39,7 @@ You are the office manager in a 3D office you can walk through. Press the red bu
 
 ## Error handling
 
-Timed-out tools are retried twice. Repeating a payment never charges twice. Malformed model output is sent back with a correction. If an AI model is overloaded, the next one takes that decision, and a model that keeps failing is rested instead of being asked again and again. If none answers in time, fixed rules can finish the job, and the run says so. If a visitor leaves, the run still finishes and is saved.
+Timed-out tools are retried twice. Repeating a payment never charges twice. Malformed model output is sent back with a correction. If an AI model is overloaded, the next one takes that decision, and a model that keeps failing is rested instead of being asked again and again. If none answers in time, fixed rules can finish the job, and the run says so. We tested a complete AI outage against a fake AI server: fixed rules took over within seconds, nothing was paid twice, and no later step was passed off as AI. If a visitor leaves, the run still finishes and is saved.
 
 ## Challenges we ran into
 
@@ -67,6 +67,7 @@ We measured all three approaches on the live app, once per disruption:
 
 - **Better facts beat more agents.** Our first benchmark was worse: 4 of 6 for one agent, 3 of 6 for the team. The recordings showed agents buying stock too late, because nobody had told them when it was needed. We gave both the same missing facts, changed no rule or check, and measured everything again.
 - **Separate roles cut wasted attempts.** The single agent had 14 tool calls refused or failed; the team had 1. The books stayed correct in every run.
+- **Facts again.** After this benchmark the team still sometimes bought from a supplier that was too slow. We now show agents who delivers in time, and show Finance which orders a late purchase would lose. In seven new live runs the team recovered fully six times. The seventh saved 7 of 8 orders, the most its budget allowed. The table above was measured before this change.
 - One run per case is a small sample, so we do not claim that one approach is better.
 
 Finding this out before giving agents real authority is what ChaosOffice is for.

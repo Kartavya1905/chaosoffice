@@ -12,14 +12,16 @@ It answers a question every company giving AI agents real authority will face: *
 
 **Live app: [chaosoffice.vercel.app](https://chaosoffice.vercel.app)**
 
-1. Walk into the 3D office (W A S D and the mouse, E to use things), or open the dashboard.
-2. At the manager station, pick a disruption, stack several, or describe your own.
+1. Press **Start a live AI experiment**, or **Watch a recorded AI recovery** to see an earlier real run without using any AI.
+2. Pick a disruption, stack several, or describe your own. The demand surge is a good first try.
 3. Choose who repairs it: the AI team, one AI agent, or fixed rules with no AI.
 4. Press **Break the business**, then **Follow the work** to go to whichever agent is busy.
 
 The office, the overview from above and the dashboard show the same run. Switching between them never restarts it. Phones and browsers without 3D graphics get the dashboard.
 
-Every benchmark run can also be watched as a recording from the results table.
+Every benchmark run can also be watched as a recording from the results table. A label always says whether you are seeing live AI, a recording, fixed rules or a fallback.
+
+In the office, move with W A S D and the mouse, and press E to use things.
 
 A failed recovery is reported as failed. All money, orders and suppliers are simulated.
 
@@ -61,7 +63,7 @@ Each approach repaired the same six disruptions once, on the live app:
 
 The single AI agent did best, the AI team matched the fixed rules, and the difference is one order. That is too close, on one run each, to call a winner.
 
-An earlier version of the agents did worse: 4 of 6 and 3 of 6. They were buying replacement stock too late because nobody told them when it was needed. Giving both the same missing facts helped more than adding agents did. [Method, limits and every recorded run](docs/BENCHMARKS.md).
+An earlier version of the agents did worse: 4 of 6 and 3 of 6. They were buying replacement stock too late because nobody told them when it was needed. Giving both the same missing facts helped more than adding agents did. After this benchmark, agents were also told which suppliers deliver in time; the AI team then recovered the cancelled supplier completely in three of three new runs. [Every new run](docs/FINAL_COLLABORATIVE_AUDIT.md). [Method, limits and every recorded run](docs/BENCHMARKS.md).
 
 ## Run it locally
 

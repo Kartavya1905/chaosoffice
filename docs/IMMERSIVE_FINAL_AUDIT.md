@@ -1,5 +1,7 @@
 # 3D office: final audit
 
+Written before the outside review. The later results are in [FINAL_COLLABORATIVE_AUDIT.md](FINAL_COLLABORATIVE_AUDIT.md).
+
 31 December 2026, after the final refinement. Scores are the builder's own judgement from screenshots and tests, not an outside review. 10 would mean nothing worth improving. Measurements are in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Technical

@@ -94,7 +94,7 @@ Gemini and Ollama speak the same chat-completions protocol, so one [client](../s
 
 - Secrets stay on the server, and error messages from the model service are never forwarded.
 - Session ids are random UUIDs, checked before they are used in a path. Anyone with the link can view that simulated run.
-- Requests from other sites are refused, body size is limited, and each address is limited to 12 runs in five minutes. That count is kept per server instance, so it slows abuse rather than guaranteeing a quota.
+- Requests from other sites are refused, body size is limited, and each address is limited to 12 runs in five minutes. AI runs are limited further: 3 at once, 8 per address in five minutes and 30 an hour in total. These counts are kept per server instance, so they slow abuse rather than guarantee a quota.
 - Agents have no shell, database, network or file access.
 - Responses carry a content security policy. It allows inline scripts, which Next.js needs for static configuration without nonces.
 

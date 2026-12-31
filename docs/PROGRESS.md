@@ -65,3 +65,13 @@ Rollback point: tag `pre-refinement`. Evidence: [TEST_REPORT.md](TEST_REPORT.md)
 - The office got a new entrance view, wall panels, shelves, prints, soft shadows under furniture, a live screen for each agent, clearer messages, a closer overview and notices that show their full text
 - Found and fixed on the way: opening the overview from a link showed a tiny office with overlapping names
 - 185 of 185 tests, CI, smoke test and browser checks pass on the live version
+
+## Review with ChatGPT (31 December 2026)
+
+Rollback point: tag `pre-review`. Evidence: [FINAL_COLLABORATIVE_AUDIT.md](FINAL_COLLABORATIVE_AUDIT.md).
+
+- Two review cycles: 8.6, then 8.8 of 10 with conditional approval. No redesign asked for
+- Every run is labelled live, recorded, fixed rules or fallback in every view; recordings can be paused and restarted
+- Agents see which suppliers deliver in time. Seven new live AI runs: six fully recovered, one reached the most its budget allowed
+- A complete AI outage was tested against a fake AI server; AI runs have their own limits
+- 193 of 193 tests, CI, smoke test and browser checks pass on the live version
