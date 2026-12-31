@@ -87,7 +87,7 @@ describe("team orchestration", () => {
 
   it("does not receive a delivery while more urgent work remains", () => {
     const { state } = makeSession(["demand_surge"]);
-    expect(pendingWork(state).at(-1)).toMatchObject({ role: "operations", reason: "2 deliveries on the way" });
+    expect(pendingWork(state).at(-1)).toMatchObject({ role: "operations", reason: "2 deliveries to receive" });
   });
 });
 
@@ -189,6 +189,6 @@ describe("model failures", () => {
 
 it("a solo agent may use every tool and stops once it is idle", async () => {
   const run = await start(["supplier_cancellation"], () => scriptedModel(() => turn()), { strategy: "solo" }).result;
-  expect(run.metrics!.agentTurns).toBe(4);
+  expect(run.metrics!.agentTurns).toBe(8);
   expect(run.outcome).toBe("unresolved");
 });

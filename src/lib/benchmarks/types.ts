@@ -18,6 +18,8 @@ export interface BenchmarkReport {
   fingerprint: string;
   trials: number;
   results: BenchmarkResult[];
+  /** Runs repeated because the live AI service stopped answering part-way. */
+  repeated?: number;
 }
 
 /** File name of a run's recording in docs/evidence/runs, without the extension. */

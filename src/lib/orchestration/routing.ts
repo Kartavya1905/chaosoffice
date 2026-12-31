@@ -26,14 +26,14 @@ export function pendingWork(state: BusinessState): Task[] {
   add(purchases("proposed"), "finance", (n) => `${n} purchase${s(n)} waiting for approval`);
   add(stockPositions(state).filter((p) => p.shortage > 0).length, "procurement", (n) => `${n} product${s(n)} short`);
   // Waiting for a delivery moves time, so it comes after everything above.
-  add(purchases("ordered"), "operations", (n) => `${n} deliver${n === 1 ? "y" : "ies"} on the way`);
+  add(purchases("ordered"), "operations", (n) => `${n} deliver${n === 1 ? "y" : "ies"} to receive`);
   return tasks;
 }
 
 /**
  * Chooses who acts next. A handoff is honoured if that agent really has work;
- * otherwise the most urgent task wins. Agents that just acted without changing
- * anything are skipped until something changes.
+ * otherwise the most urgent task wins. Agents that used up their unproductive
+ * turns are skipped until something changes.
  */
 export function chooseNext(
   state: BusinessState,
@@ -45,6 +45,6 @@ export function chooseNext(
   if (!urgent) return null;
   const requested = tasks.find((task) => task.role === handoffTo);
   // Receiving a delivery can expire orders, so a handoff may not skip to it.
-  const jumpsAhead = requested?.reason.includes("on the way") && requested !== urgent;
+  const jumpsAhead = requested?.reason.includes("to receive") && requested !== urgent;
   return requested && !jumpsAhead ? requested : urgent;
 }

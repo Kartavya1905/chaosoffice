@@ -52,7 +52,8 @@ export const AGENTS: Record<AgentRole, AgentDefinition> = {
     mission: "Get customer orders out on time and bring deliveries in.",
     rules: [
       "Call fulfill_order for every order with status reserved. Do this before receiving anything.",
-      "Then call receive_delivery for the ordered purchase that arrives first. Waiting moves time forward and loses orders whose deadline passes.",
+      "Then call receive_delivery for the ordered purchase that arrives first. Nothing arrives by itself: this call is what moves time forward.",
+      "Orders whose deadline passes while waiting are lost.",
       "Do not receive a later delivery while an earlier one is still on its way.",
     ],
   },

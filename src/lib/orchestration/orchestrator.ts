@@ -15,8 +15,10 @@ import { runPlaybook } from "./playbook";
 import { chooseNext, pendingWork } from "./routing";
 
 const MAX_CORRECTIONS = 2;
-/** As many unproductive turns in a row as the team gets: one per working role. */
-const MAX_SOLO_IDLE_TURNS = 4;
+/** Turns in a row that change nothing before an agent is passed over. */
+const MAX_IDLE_TURNS = 2;
+/** The same allowance as the team gets across its four working roles. */
+const MAX_SOLO_IDLE_TURNS = 4 * MAX_IDLE_TURNS;
 
 /** One agent turn: decide, use tools, hand off. Returns whether anything changed. */
 async function takeTurn(run: RunContext, actor: Actor, reason: string) {
@@ -46,19 +48,23 @@ async function takeTurn(run: RunContext, actor: Actor, reason: string) {
     run.handoff = { from: actor, to, message };
     run.emit({ type: "handoff", from: actor, to, message });
   }
-  return { changed: JSON.stringify(run.state) !== before, decision };
+  const changed = JSON.stringify(run.state) !== before;
+  if (!changed && actor !== "verification")
+    run.remember(`${actor}: that turn changed nothing. Reading and handing off do not move the work forward.`);
+  return { changed, decision };
 }
 
 async function runTeam(run: RunContext, save: () => Promise<void>) {
-  const stalled = new Set<AgentRole>();
+  const idle = new Map<AgentRole, number>();
+  const stalled = () => new Set([...idle].filter(([, turns]) => turns >= MAX_IDLE_TURNS).map(([role]) => role));
   let corrections = 0;
 
   for (;;) {
-    const task = chooseNext(run.state, run.handoff?.to ?? null, stalled);
+    const task = chooseNext(run.state, run.handoff?.to ?? null, stalled());
     if (task) {
       const { changed } = await takeTurn(run, task.role, task.reason);
-      if (changed) stalled.clear();
-      else stalled.add(task.role);
+      if (changed) idle.clear();
+      else idle.set(task.role, (idle.get(task.role) ?? 0) + 1);
       await save();
       continue;
     }
@@ -72,8 +78,8 @@ async function runTeam(run: RunContext, save: () => Promise<void>) {
     const corrective = run.handoff as { to: AgentRole } | null;
     if (report.outcome === "recovered" || !corrective || corrections >= MAX_CORRECTIONS) return;
     corrections += 1;
-    stalled.clear();
-    if (!chooseNext(run.state, corrective.to, stalled)) return;
+    idle.clear();
+    if (!chooseNext(run.state, corrective.to, stalled())) return;
   }
 }
 
