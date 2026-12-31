@@ -12,7 +12,7 @@ export async function decide(
   run: RunContext,
   actor: Actor,
   task: string,
-): Promise<Decision> {
+): Promise<Decision & { model?: string }> {
   if (!run.provider) throw new ModelError("unavailable", "No AI model is configured");
   const handoff = run.handoff && run.handoff.to === actor ? run.handoff : null;
   const prompt = userPrompt({
@@ -39,7 +39,7 @@ export async function decide(
         timeoutMs: Math.max(1_000, Math.min(run.limits.modelTimeoutMs, run.remainingMs())),
       });
       run.tokens += reply.tokens;
-      return parseDecision(reply.text);
+      return { ...parseDecision(reply.text), model: reply.model };
     } catch (error) {
       if (!(error instanceof ModelError)) throw error;
       const wait = error.retryAfterMs ?? (error.kind === "invalid_output" ? 0 : 1_000 * 2 ** attempt);

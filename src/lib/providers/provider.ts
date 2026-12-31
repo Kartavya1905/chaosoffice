@@ -27,6 +27,8 @@ export interface ModelRequest {
 export interface ModelReply {
   text: string;
   tokens: number;
+  /** The model that answered, when several could have. */
+  model?: string;
 }
 
 export interface ModelProvider {

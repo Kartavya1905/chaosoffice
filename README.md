@@ -55,7 +55,7 @@ npm run dev
 
 Open http://localhost:3800. Fixed rules work straight away. For the AI agents, set one of these in `.env.local`:
 
-- **Gemini:** `GEMINI_API_KEY` and `GEMINI_MODEL`. Google offers a free tier.
+- **Gemini:** `GEMINI_API_KEY` and `GEMINI_MODEL`. Google offers a free tier. List several models, separated by commas, to switch when one is busy.
 - **Local model:** `OLLAMA_MODEL`, for example `qwen2.5:7b`, with [Ollama](https://ollama.com) running.
 
 Sessions are saved to `.data/` locally. In production, connect a private Vercel Blob store, or apply `supabase/migrations` and set the two Supabase variables.

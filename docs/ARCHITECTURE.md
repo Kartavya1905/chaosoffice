@@ -71,7 +71,8 @@ No single agent can propose, approve and pay for a purchase.
 | --- | --- |
 | Supplier timeout | Up to two retries, then the agent sees the failure and must find another way |
 | Malformed or endless model output | Asked again with a correction, up to three attempts |
-| Model rate limit | Waits as long as the service asks, if the run has time |
+| One model stalls, refuses or hits a limit | The next model in the list gets the same request; each decision records which model made it |
+| Every model rate limited | Waits as long as the service asks, if the run has time |
 | Model unavailable | Fixed rules finish the job; the feed, the result and the saved run say so |
 | Agent makes no progress | It is skipped until something changes |
 | Any limit reached | The run ends and is judged on what was really achieved |

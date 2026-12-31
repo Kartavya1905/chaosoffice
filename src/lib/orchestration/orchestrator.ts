@@ -29,6 +29,7 @@ async function takeTurn(run: RunContext, actor: Actor, reason: string) {
     type: "decision",
     actor,
     source: "model",
+    ...(decision.model ? { model: decision.model } : {}),
     summary: decision.summary,
     evidence: decision.evidence,
   });

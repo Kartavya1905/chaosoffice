@@ -189,6 +189,8 @@ type EventBody =
       type: "decision";
       actor: Actor;
       source: "model" | "rules";
+      /** Set when several models were available: the one that made this decision. */
+      model?: string;
       summary: string;
       evidence: string[];
     }

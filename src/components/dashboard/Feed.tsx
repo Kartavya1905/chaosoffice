@@ -21,7 +21,7 @@ function describe(event: ExecutionEvent): Row | null {
     case "agent_activated":
       return { icon: Workflow, tone: "text-ink", title: `${ACTOR_NAMES[event.actor]} starts`, body: event.reason };
     case "decision":
-      return { icon: Lightbulb, tone: "text-warn", title: event.source === "model" ? `${ACTOR_NAMES[event.actor]} decided` : "Rule applied", body: event.summary, facts: event.evidence };
+      return { icon: Lightbulb, tone: "text-warn", title: event.source === "model" ? `${ACTOR_NAMES[event.actor]} decided` : "Rule applied", body: event.summary, facts: event.model ? [...event.evidence, `Model: ${event.model}`] : event.evidence };
     case "handoff":
       return { icon: ArrowRight, tone: "text-ink", title: `${ACTOR_NAMES[event.from]} to ${ACTOR_NAMES[event.to]}`, body: event.message };
     case "tool_call":
