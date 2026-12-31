@@ -3,7 +3,7 @@ import { ChatCompletionsProvider } from "./chat-completions";
 import { FailoverProvider } from "./failover";
 import type { ModelProvider } from "./provider";
 
-/** Kept between runs on the same server, so a stalled model is not asked first again. */
+/** Kept between runs on the same server, so it remembers which models just failed. */
 let gemini: { key: string; provider: ModelProvider } | null = null;
 
 /**

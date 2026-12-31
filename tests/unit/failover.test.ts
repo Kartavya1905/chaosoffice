@@ -12,13 +12,27 @@ const model = (name: string, fails?: ModelErrorKind) => ({
 });
 beforeEach(() => void vi.spyOn(console, "warn").mockImplementation(() => {}));
 
-it.each(["timeout", "unavailable", "rate_limit"] as const)("moves on after %s, reports who answered and remembers it", async (kind) => {
+it.each(["timeout", "unavailable", "rate_limit"] as const)("moves on after %s, reports who answered and lets the busy one rest", async (kind) => {
   const [busy, ready] = [model("busy", kind), model("ready")];
   const provider = new FailoverProvider([busy, ready]);
   expect((await provider.complete(request)).model).toBe("ready");
   await provider.complete(request);
   expect(busy.complete).toHaveBeenCalledTimes(1);
   expect(ready.complete).toHaveBeenCalledTimes(2);
+});
+
+it("returns to the first model once it has rested", async () => {
+  const [first, second] = [model("first"), model("second")];
+  first.complete.mockRejectedValueOnce(new ModelError("timeout", "no"));
+  const provider = new FailoverProvider([first, second], 1_000, 0);
+  expect((await provider.complete(request)).model).toBe("second");
+  expect((await provider.complete(request)).model).toBe("first");
+});
+
+it("tries again when the only problem was a brief stall", async () => {
+  const [first, second] = [model("first"), model("second", "unavailable")];
+  first.complete.mockRejectedValueOnce(new ModelError("timeout", "no"));
+  expect((await new FailoverProvider([first, second]).complete(request)).model).toBe("first");
 });
 
 it("does not hide a refused key", async () => {
