@@ -4,14 +4,14 @@
 
 | Shot | Time | Picture | Action | Must be real |
 | --- | --- | --- | --- | --- |
-| 1 | 0:00 | ![Entrance](images/office-entrance.jpg) | Start at the entrance and walk down the corridor | |
-| 2 | 0:12 | ![Choosing a crisis](images/office-crisis.jpg) | Press the red button, pick a crisis and the AI team | One continuous take from here to shot 6 |
-| 3 | 0:25 | ![An agent working](images/office-working.jpg) | Follow the work from desk to desk | A live AI run, not a recording |
-| 4 | 0:40 | ![A message seen from above](images/office-message.jpg) | Overview, while a message travels | |
-| 5 | 0:50 | ![Finance desk](images/office-finance.jpg) | Press E at Finance; show decision, tools and any refusal | Only show a refusal if this run had one |
-| 6 | 1:30 | ![Operations wall after a recovery](images/office-recovered.jpg) | The verdict, then the seven checks | Whatever the run really ended with |
-| 7 | 1:50 | ![Benchmark](images/benchmark.png) | Meeting room: the three approaches | Published numbers only |
-| 8 | 2:15 | Architecture diagram from the README | Hold for the explanation | |
-| 9 | 2:35 | ![Entrance](images/office-entrance.jpg) | Back to the entrance, with the link | |
+| 1 | 0:00 | ![Entrance](images/office-entrance.jpg) | The office, then the view from above | |
+| 2 | 0:15 | ![Choosing a crisis](images/office-crisis.jpg) | Press the red button, keep the demand surge and the AI team | One continuous take from here to shot 5 |
+| 3 | 0:35 | ![Working, seen from above](images/office-message.jpg) | Messages between desks, then follow the work | A live AI run, not a recording |
+| 4 | 0:55 | ![Finance desk](images/office-finance.jpg) | Open one agent's panel | Decisions of this run |
+| 5 | 1:15 | ![Result](images/office-result.jpg) | The result and the seven checks | Whatever this run really ended with |
+| 6 | 1:40 | ![Outage test](../evidence/collaborative-audit/outage-test-local.jpg) | Fixed rules take over | Caption: controlled test on a local computer |
+| 7 | 2:05 | ![Benchmark](images/benchmark.png) | The three approaches | Published numbers only |
+| 8 | 2:30 | Architecture diagram from the README | Hold for the explanation | |
+| 9 | 2:55 | ![Entrance](images/office-entrance.jpg) | Name, live link and repository | |
 
-Picture 6 comes from a recorded benchmark run and is labelled so in the app. The video should show its own live run.
+Pictures 2, 3 and 5 come from one live run on 31 December 2026. The video needs its own run and its own figures.

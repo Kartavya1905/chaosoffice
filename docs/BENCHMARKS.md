@@ -61,7 +61,7 @@ These changes came from studying these six disruptions, so the scores may flatte
 - The single agent sees the full list of open work and gets the same total allowance for unproductive turns as the team.
 - AI runs were made on the live app, with the models and limits visitors get. `gemini-3.5-flash-lite` is asked first; if it is busy, the next free model takes that decision. Each recorded decision names its model: 45 came from `gemini-3.5-flash-lite` and 69 from `gemini-3.1-flash-lite`.
 - If the AI service stops answering, the app finishes with fixed rules. Those runs say nothing about the model, so they are repeated, and the number repeated is published. This time it was none.
-- "Recovered" means all seven checks passed. "Partly recovered" means some orders were delivered but at least one check failed.
+- "Recovered" means all seven checks passed. "Partly recovered" means some orders were delivered but at least one check failed. A lost order fails the business goal; it is not a broken bookkeeping rule, which would mean wrong money or stock records.
 
 ## Limits of this benchmark
 

@@ -65,6 +65,8 @@ We measured all three approaches on the live app, once per disruption:
 | Orders delivered | 50 of 51 | 51 of 51 | 50 of 51 |
 | Bookkeeping rules broken | 0 | 0 | 0 |
 
+Bookkeeping rules protect the money and stock records. A lost order does not break one; it fails the business goal, so the run is marked partly recovered.
+
 - **Better facts beat more agents.** Our first benchmark was worse: 4 of 6 for one agent, 3 of 6 for the team. The recordings showed agents buying stock too late, because nobody had told them when it was needed. We gave both the same missing facts, changed no rule or check, and measured everything again.
 - **Separate roles cut wasted attempts.** The single agent had 14 tool calls refused or failed; the team had 1. The books stayed correct in every run.
 - **Facts again.** After this benchmark the team still sometimes bought from a supplier that was too slow. We now show agents who delivers in time, and show Finance which orders a late purchase would lose. In seven new live runs the team recovered fully six times. The seventh saved 7 of 8 orders, the most its budget allowed. The table above was measured before this change.
