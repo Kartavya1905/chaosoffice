@@ -26,6 +26,29 @@
         "simulatedHours": 36
       },
       "finishedAt": "2026-12-31T04:48:18.812Z"
+    },
+    {
+      "scenario": "supplier_cancellation",
+      "strategy": "team",
+      "trial": 1,
+      "outcome": "partial",
+      "reason": "All work the agents could do is finished",
+      "metrics": {
+        "durationMs": 1276282,
+        "ordersRecovered": 7,
+        "ordersTotal": 8,
+        "ordersLost": 1,
+        "spentCents": 36500,
+        "toolCalls": 30,
+        "failedToolCalls": 3,
+        "successfulRetries": 0,
+        "constraintViolations": 0,
+        "modelCalls": 18,
+        "tokens": 19284,
+        "agentTurns": 17,
+        "simulatedHours": 36
+      },
+      "finishedAt": "2026-12-31T05:09:35.098Z"
     }
   ]
 }

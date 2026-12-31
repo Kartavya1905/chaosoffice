@@ -13,7 +13,8 @@
     "probe": "tsx scripts/probe.mts",
     "benchmark": "tsx scripts/benchmark.mts",
     "smoke": "node scripts/smoke.mjs",
-    "brand": "tsx scripts/brand-images.tsx"
+    "brand": "tsx scripts/brand-images.tsx",
+    "replay": "tsx scripts/replay.mts"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",
