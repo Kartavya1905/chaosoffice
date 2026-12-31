@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "probe": "tsx scripts/probe.mts"
+    "probe": "tsx scripts/probe.mts",
+    "benchmark": "tsx scripts/benchmark.mts"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",
@@ -36,5 +37,6 @@
   "description": "Chaos-testing platform for autonomous AI workforces.",
   "engines": {
     "node": ">=22"
-  }
+  },
+  "license": "MIT"
 }

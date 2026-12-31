@@ -1,0 +1,31 @@
+{
+  "model": "qwen2.5:7b",
+  "environment": "Local model on AMD Ryzen 9 9955HX 16-Core Processor",
+  "fingerprint": "6f77311629fb",
+  "trials": 1,
+  "results": [
+    {
+      "scenario": "supplier_cancellation",
+      "strategy": "rules",
+      "trial": 1,
+      "outcome": "partial",
+      "reason": "All work the agents could do is finished",
+      "metrics": {
+        "durationMs": 10,
+        "ordersRecovered": 7,
+        "ordersTotal": 8,
+        "ordersLost": 1,
+        "spentCents": 34900,
+        "toolCalls": 22,
+        "failedToolCalls": 0,
+        "successfulRetries": 0,
+        "constraintViolations": 0,
+        "modelCalls": 0,
+        "tokens": 0,
+        "agentTurns": 0,
+        "simulatedHours": 36
+      },
+      "finishedAt": "2026-12-31T04:48:18.812Z"
+    }
+  ]
+}

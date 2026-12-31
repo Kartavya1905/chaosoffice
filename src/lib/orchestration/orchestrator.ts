@@ -130,7 +130,7 @@ export async function runRecovery(options: RunOptions): Promise<RunRecord> {
   run.emit({ type: "run_started", strategy, model: record.model, title: incident.title });
   await save();
 
-  let reason = "All work the agents could do is finished";
+  let reason: string | null = null;
   try {
     if (strategy === "rules") await runPlaybook(run);
     else if (strategy === "solo") await runSolo(run, save);
@@ -165,7 +165,11 @@ export async function runRecovery(options: RunOptions): Promise<RunRecord> {
   run.emit({
     type: "run_finished",
     outcome: report.outcome,
-    reason,
+    reason:
+      reason ??
+      (report.outcome === "recovered"
+        ? "All recovery work is finished"
+        : "No further recovery work was possible"),
     metrics: record.metrics,
   });
   await save();

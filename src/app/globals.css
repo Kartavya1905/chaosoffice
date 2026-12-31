@@ -1,11 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f7f8f5;
+  --paper: #f4f6f4;
   --ink: #17324d;
   --muted: #526578;
   --line: #ccd4d8;
   --chaos: #c2410c;
+  --chaos-dark: #9a3412;
+  --good: #17694a;
+  --warn: #8a5a00;
+  --bad: #b3261e;
+  --wall: #e3e9ec;
+  --lit: #fff6e9;
+  --glow: #ffe3b8;
 }
 
 @theme inline {
@@ -14,6 +21,13 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-chaos: var(--chaos);
+  --color-chaos-dark: var(--chaos-dark);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-wall: var(--wall);
+  --color-lit: var(--lit);
+  --color-glow: var(--glow);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -22,4 +36,37 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+button:enabled {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--chaos);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .worker-busy {
+    animation: work 0.5s ease-in-out infinite alternate;
+  }
+  .room-shake {
+    animation: shake 0.3s linear 1;
+  }
+}
+
+@keyframes work {
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
 }
