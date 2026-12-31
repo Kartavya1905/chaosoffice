@@ -24,6 +24,8 @@ const envSchema = z
 
     GEMINI_API_KEY: optionalText,
     GEMINI_MODEL: optionalText,
+    OLLAMA_MODEL: optionalText,
+    OLLAMA_BASE_URL: optionalText.pipe(z.url().default("http://127.0.0.1:11434")),
 
     SUPABASE_URL: optionalText.pipe(z.url().optional()),
     SUPABASE_SECRET_KEY: optionalText,
@@ -32,8 +34,8 @@ const envSchema = z
     MAX_RUN_DURATION_MS: limit(120_000, 280_000),
     MAX_TOOL_RETRIES: limit(2, 5),
     MODEL_TIMEOUT_MS: limit(20_000, 60_000),
-    MAX_MODEL_CALLS_PER_RUN: limit(20, 100),
-    MAX_TOKENS_PER_RUN: limit(60_000, 500_000),
+    MAX_MODEL_CALLS_PER_RUN: limit(30, 100),
+    MAX_TOKENS_PER_RUN: limit(90_000, 500_000),
   })
   .refine((env) => Boolean(env.SUPABASE_URL) === Boolean(env.SUPABASE_SECRET_KEY), {
     path: ["SUPABASE_URL"],

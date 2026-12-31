@@ -1,0 +1,66 @@
+import type { Actor } from "@/types/domain";
+import { ModelError } from "@/lib/providers/provider";
+import { LimitReached, type RunContext } from "@/lib/orchestration/context";
+import { decisionJsonSchema, decisionSchema, type Decision } from "./decision";
+import { systemPrompt, userPrompt } from "./prompt";
+
+const MAX_ATTEMPTS = 3;
+const MAX_WAIT_MS = 30_000;
+
+/** Asks the model for one validated decision, retrying what is worth retrying. */
+export async function decide(run: RunContext, actor: Actor): Promise<Decision> {
+  if (!run.provider) throw new ModelError("unavailable", "No AI model is configured");
+  const handoff = run.handoff && run.handoff.to === actor ? run.handoff : null;
+  const prompt = userPrompt({
+    state: run.state,
+    actor,
+    incident: run.run.incident.effects,
+    memory: run.memory,
+    handoff: handoff && `${handoff.from}: ${handoff.message}`,
+  });
+  let correction = "";
+
+  for (let attempt = 1; ; attempt += 1) {
+    if (run.modelCalls >= run.limits.maxModelCalls)
+      throw new LimitReached(`Reached the limit of ${run.limits.maxModelCalls} model calls`);
+    if (run.remainingMs() <= 0) throw new LimitReached("Reached the time limit");
+    run.modelCalls += 1;
+    try {
+      const reply = await run.provider.complete({
+        system: systemPrompt(actor),
+        user: prompt + correction,
+        schemaName: "agent_decision",
+        schema: decisionJsonSchema(actor),
+        timeoutMs: Math.max(1_000, Math.min(run.limits.modelTimeoutMs, run.remainingMs())),
+      });
+      run.tokens += reply.tokens;
+      return parseDecision(reply.text);
+    } catch (error) {
+      if (!(error instanceof ModelError)) throw error;
+      const wait = error.retryAfterMs ?? (error.kind === "invalid_output" ? 0 : 1_000 * 2 ** attempt);
+      const willRetry =
+        attempt < MAX_ATTEMPTS &&
+        error.kind !== "auth" &&
+        wait <= MAX_WAIT_MS &&
+        wait < run.remainingMs();
+      run.emit({ type: "model_error", actor, message: error.message, willRetry });
+      if (!willRetry) throw error;
+      if (error.kind === "invalid_output")
+        correction = "\n\nYour last reply was not valid JSON for the required schema. Reply again with only that JSON.";
+      if (wait) await run.wait(wait);
+    }
+  }
+}
+
+export function parseDecision(text: string): Decision {
+  let json: unknown;
+  try {
+    json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  } catch {
+    throw new ModelError("invalid_output", "The model's reply was not valid JSON");
+  }
+  const parsed = decisionSchema.safeParse(json);
+  if (!parsed.success)
+    throw new ModelError("invalid_output", "The model's reply did not match the decision format");
+  return parsed.data;
+}
