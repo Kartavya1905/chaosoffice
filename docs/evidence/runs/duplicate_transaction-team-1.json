@@ -1,0 +1,945 @@
+{
+ "id": "e12ecf16-fc36-4ed6-8a8e-6068468601af",
+ "strategy": "team",
+ "model": "gemini-3.5-flash-lite (3 backups)",
+ "incident": {
+  "id": "415d29f2-dbe7-4f23-b581-a55e9d34e0f4",
+  "kinds": [
+   "duplicate_transaction"
+  ],
+  "title": "Double charge",
+  "description": "A supplier payment is taken from the account twice.",
+  "effects": [
+   "$200.00 for PO-1 left the account a second time"
+  ],
+  "status": "recovered"
+ },
+ "startedAt": "2026-12-31T10:23:46.139Z",
+ "status": "finished",
+ "outcome": "recovered",
+ "metrics": {
+  "durationMs": 10451,
+  "ordersRecovered": 8,
+  "ordersTotal": 8,
+  "ordersLost": 0,
+  "spentCents": 0,
+  "toolCalls": 21,
+  "failedToolCalls": 0,
+  "successfulRetries": 0,
+  "constraintViolations": 0,
+  "modelCalls": 9,
+  "tokens": 10766,
+  "agentTurns": 9,
+  "simulatedHours": 24
+ },
+ "events": [
+  {
+   "type": "run_started",
+   "strategy": "team",
+   "model": "gemini-3.5-flash-lite (3 backups)",
+   "title": "Double charge",
+   "seq": 1,
+   "at": 0
+  },
+  {
+   "type": "agent_activated",
+   "actor": "finance",
+   "reason": "1 duplicate charge in the ledger",
+   "seq": 2,
+   "at": 0
+  },
+  {
+   "type": "decision",
+   "actor": "finance",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Reversed the duplicate charge TX-4 for PO-1 to protect cash and clean the ledger.",
+   "evidence": [
+    "Duplicate charges: TX-4 (-$200.00, repeats purchase:PO-1)",
+    "Budget left: $450.00 of $450.00",
+    "Cash: $626.00"
+   ],
+   "seq": 3,
+   "at": 1038
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-1",
+   "actor": "finance",
+   "tool": "reverse_duplicate",
+   "args": {
+    "transactionId": "TX-4"
+   },
+   "seq": 4,
+   "at": 1038
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-1",
+   "actor": "finance",
+   "tool": "reverse_duplicate",
+   "summary": "Reversed TX-4 and recovered $200.00",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 5,
+   "at": 1038
+  },
+  {
+   "type": "handoff",
+   "from": "finance",
+   "to": "verification",
+   "message": "Duplicate transaction TX-4 has been reversed. Please verify ledger.",
+   "seq": 6,
+   "at": 1038
+  },
+  {
+   "type": "agent_activated",
+   "actor": "inventory",
+   "reason": "8 orders waiting for stock to be reserved",
+   "seq": 7,
+   "at": 1038
+  },
+  {
+   "type": "decision",
+   "actor": "inventory",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Reserved inventory for eligible pending orders in order of earliest deadlines.",
+   "evidence": [
+    "ORD-1002 is due at hour 24 and can_reserve=yes",
+    "ORD-1001 is due at hour 30 and can_reserve=yes",
+    "ORD-1003 is due at hour 36 and can_reserve=yes"
+   ],
+   "seq": 8,
+   "at": 2653
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-2",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 9,
+   "at": 2653
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-2",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1002",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 10,
+   "at": 2653
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-3",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 11,
+   "at": 2653
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-3",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1001",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 12,
+   "at": 2653
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-4",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 13,
+   "at": 2653
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-4",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1003",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 14,
+   "at": 2653
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-5",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 15,
+   "at": 2654
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-5",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1006",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 16,
+   "at": 2654
+  },
+  {
+   "type": "handoff",
+   "from": "inventory",
+   "to": "operations",
+   "message": "Inventory has been reserved for eligible orders. Please prepare for fulfillment.",
+   "seq": 17,
+   "at": 2654
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "4 orders ready to ship",
+   "seq": 18,
+   "at": 2654
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Fulfilling all four reserved orders before receiving any deliveries.",
+   "evidence": [
+    "ORD-1002 status is reserved",
+    "ORD-1001 status is reserved",
+    "ORD-1003 status is reserved"
+   ],
+   "seq": 19,
+   "at": 3704
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-6",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 20,
+   "at": 3704
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-6",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1002 to Trailhead Club ($195.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 21,
+   "at": 3704
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-7",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 22,
+   "at": 3704
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-7",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1001 to Maple Street Cafe ($166.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 23,
+   "at": 3704
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-8",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 24,
+   "at": 3704
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-8",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1003 to Corner Gym ($176.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 25,
+   "at": 3705
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-9",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 26,
+   "at": 3705
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-9",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1006 to Elm School ($168.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 27,
+   "at": 3705
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "All reserved orders fulfilled. Ready for next steps.",
+   "seq": 28,
+   "at": 3705
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "2 deliveries to receive",
+   "seq": 29,
+   "at": 3705
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Received delivery PO-1 to bring in ordered lamps as instructed by the delivery schedule.",
+   "evidence": [
+    "Next delivery: PO-1 at hour 24",
+    "PO-1: 10 lamp from northwind",
+    "Stock lamp: incoming 10"
+   ],
+   "seq": 30,
+   "at": 4474
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-10",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-1"
+   },
+   "seq": 31,
+   "at": 4474
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-10",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "summary": "Received 10 × Desk lamp from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 32,
+   "at": 4474
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "PO-1 received, please check inventory and proceed with PO-2.",
+   "seq": 33,
+   "at": 4474
+  },
+  {
+   "type": "agent_activated",
+   "actor": "inventory",
+   "reason": "2 orders waiting for stock to be reserved",
+   "seq": 34,
+   "at": 4474
+  },
+  {
+   "type": "decision",
+   "actor": "inventory",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Reserved inventory for eligible pending orders ORD-1004 and ORD-1007 based on earliest deadlines and stock availability.",
+   "evidence": [
+    "ORD-1004 due hour 40: 6 lamp, status pending, can_reserve=yes",
+    "ORD-1007 due hour 72: 6 lamp + 8 notebook, status pending, can_reserve=yes",
+    "Lamp free stock is 14 and notebook free stock is 23"
+   ],
+   "seq": 35,
+   "at": 5385
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-11",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 36,
+   "at": 5385
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-11",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1004",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 37,
+   "at": 5385
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-12",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 38,
+   "at": 5386
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-12",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1007",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 39,
+   "at": 5386
+  },
+  {
+   "type": "handoff",
+   "from": "inventory",
+   "to": "operations",
+   "message": "Inventory reserved for ORD-1004 and ORD-1007. Ready for fulfillment as needed.",
+   "seq": 40,
+   "at": 5386
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "2 orders ready to ship",
+   "seq": 41,
+   "at": 5386
+  },
+  {
+   "type": "model_switch",
+   "actor": "operations",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "reason": "The model is overloaded"
+    }
+   ],
+   "seq": 42,
+   "at": 7032
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am fulfilling the two reserved orders (ORD-1004 and ORD-1007) and then receiving the pending delivery of backpacks to address the shortages.",
+   "evidence": [
+    "ORD-1004 and ORD-1007 are reserved and ready to ship.",
+    "PO-2 is ready for delivery at hour 24.",
+    "Backpack shortage exists for pending orders."
+   ],
+   "seq": 43,
+   "at": 7032
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-13",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 44,
+   "at": 7032
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-13",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1004 to Oak & Pine Studio ($288.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 45,
+   "at": 7032
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-14",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 46,
+   "at": 7032
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-14",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1007 to Riverside Library ($400.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 47,
+   "at": 7033
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-15",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-2"
+   },
+   "seq": 48,
+   "at": 7033
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-15",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "summary": "Received 6 × Backpack from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 49,
+   "at": 7033
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "Delivery received. Please check if the new backpack stock allows reservation for pending orders ORD-1005 and ORD-1008.",
+   "seq": 50,
+   "at": 7033
+  },
+  {
+   "type": "agent_activated",
+   "actor": "inventory",
+   "reason": "2 orders waiting for stock to be reserved",
+   "seq": 51,
+   "at": 7033
+  },
+  {
+   "type": "decision",
+   "actor": "inventory",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am reserving inventory for ORD-1005 and ORD-1008 as they are both marked for reservation and sufficient stock is available.",
+   "evidence": [
+    "ORD-1005 requires 4 backpacks and 4 bottles, and ORD-1008 requires 2 backpacks and 6 bottles.",
+    "Current free stock is 7 backpacks and 22 bottles, which is sufficient to cover both orders.",
+    "ORD-1005 is due at hour 32 and ORD-1008 is due at hour 72."
+   ],
+   "seq": 52,
+   "at": 8184
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-16",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 53,
+   "at": 8185
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-16",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1005",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 54,
+   "at": 8185
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-17",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 55,
+   "at": 8185
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-17",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1008",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 56,
+   "at": 8185
+  },
+  {
+   "type": "handoff",
+   "from": "inventory",
+   "to": "operations",
+   "message": "Inventory reserved for ORD-1005 and ORD-1008. Please proceed with fulfillment.",
+   "seq": 57,
+   "at": 8185
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "2 orders ready to ship",
+   "seq": 58,
+   "at": 8185
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am fulfilling the two reserved orders, ORD-1005 and ORD-1008, as they are ready to ship.",
+   "evidence": [
+    "ORD-1005 is reserved and due at hour 32.",
+    "ORD-1008 is reserved and due at hour 72.",
+    "Stock levels are currently insufficient to fulfill both orders simultaneously, but I will process the fulfillment calls as requested."
+   ],
+   "seq": 59,
+   "at": 9350
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-18",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 60,
+   "at": 9350
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-18",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1005 to City Hikers ($348.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 61,
+   "at": 9351
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-19",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 62,
+   "at": 9351
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-19",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1008 to Summit Camp ($262.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 63,
+   "at": 9351
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "I have attempted to fulfill ORD-1005 and ORD-1008. Please check if these were successful or if stock shortages prevented completion.",
+   "seq": 64,
+   "at": 9351
+  },
+  {
+   "type": "agent_activated",
+   "actor": "verification",
+   "reason": "Check whether the business really recovered",
+   "seq": 65,
+   "at": 9351
+  },
+  {
+   "type": "decision",
+   "actor": "verification",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am initiating a verification of the current state to reconcile the reported duplicate charge against the ledger, as the initial state check did not flag it.",
+   "evidence": [
+    "Incident report claims a $200.00 duplicate charge for PO-1.",
+    "Current state reports 'Duplicate charges: none'.",
+    "Budget remains at $450.00 of $450.00."
+   ],
+   "seq": 66,
+   "at": 10450
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-20",
+   "actor": "verification",
+   "tool": "run_verification",
+   "args": {},
+   "seq": 67,
+   "at": 10450
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-20",
+   "actor": "verification",
+   "tool": "run_verification",
+   "summary": "All 7 checks passed",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 68,
+   "at": 10450
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-21",
+   "actor": "verification",
+   "tool": "inspect_ledger",
+   "args": {},
+   "seq": 69,
+   "at": 10450
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-21",
+   "actor": "verification",
+   "tool": "inspect_ledger",
+   "summary": "13 transactions, no duplicates",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 70,
+   "at": 10450
+  },
+  {
+   "type": "handoff",
+   "from": "verification",
+   "to": "finance",
+   "message": "Please investigate the ledger for a potential duplicate charge of $200.00 related to PO-1, as the incident report contradicts the current system status.",
+   "seq": 71,
+   "at": 10450
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "recovered",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$2829.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$0.00 of $450.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "0 purchases checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": true,
+      "detail": "8 of 8 delivered"
+     }
+    ],
+    "ordersFulfilled": 8,
+    "ordersTotal": 8
+   },
+   "final": false,
+   "seq": 72,
+   "at": 10451
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "recovered",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$2829.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$0.00 of $450.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "0 purchases checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": true,
+      "detail": "8 of 8 delivered"
+     }
+    ],
+    "ordersFulfilled": 8,
+    "ordersTotal": 8
+   },
+   "final": true,
+   "seq": 73,
+   "at": 10451
+  },
+  {
+   "type": "run_finished",
+   "outcome": "recovered",
+   "reason": "All recovery work is finished",
+   "metrics": {
+    "durationMs": 10451,
+    "ordersRecovered": 8,
+    "ordersTotal": 8,
+    "ordersLost": 0,
+    "spentCents": 0,
+    "toolCalls": 21,
+    "failedToolCalls": 0,
+    "successfulRetries": 0,
+    "constraintViolations": 0,
+    "modelCalls": 9,
+    "tokens": 10766,
+    "agentTurns": 9,
+    "simulatedHours": 24
+   },
+   "seq": 74,
+   "at": 10451
+  }
+ ],
+ "usedFallback": false
+}

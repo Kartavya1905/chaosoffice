@@ -1,7 +1,7 @@
 {
   "model": "gemini-3.5-flash-lite (3 backups)",
   "environment": "Measured on the live app, on Google's free tier",
-  "fingerprint": "583d85efa12c",
+  "fingerprint": "a0dc97f2898d",
   "trials": 1,
   "results": [
     {
@@ -11,7 +11,7 @@
       "outcome": "partial",
       "reason": "No further recovery work was possible",
       "metrics": {
-        "durationMs": 13,
+        "durationMs": 19,
         "ordersRecovered": 7,
         "ordersTotal": 8,
         "ordersLost": 1,
@@ -25,7 +25,7 @@
         "agentTurns": 0,
         "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T06:12:43.359Z"
+      "finishedAt": "2026-12-31T10:12:23.733Z"
     },
     {
       "scenario": "supplier_cancellation",
@@ -34,21 +34,21 @@
       "outcome": "partial",
       "reason": "No further recovery work was possible",
       "metrics": {
-        "durationMs": 29581,
+        "durationMs": 13799,
         "ordersRecovered": 7,
         "ordersTotal": 8,
         "ordersLost": 1,
-        "spentCents": 41300,
-        "toolCalls": 29,
-        "failedToolCalls": 4,
+        "spentCents": 36500,
+        "toolCalls": 31,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 13,
-        "tokens": 16869,
-        "agentTurns": 13,
+        "modelCalls": 11,
+        "tokens": 15888,
+        "agentTurns": 11,
         "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T06:13:59.125Z"
+      "finishedAt": "2026-12-31T10:13:23.307Z"
     },
     {
       "scenario": "supplier_cancellation",
@@ -57,21 +57,21 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 15499,
+        "durationMs": 22424,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
-        "spentCents": 39900,
-        "toolCalls": 38,
-        "failedToolCalls": 7,
+        "spentCents": 37900,
+        "toolCalls": 36,
+        "failedToolCalls": 2,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 7,
-        "tokens": 17473,
-        "agentTurns": 7,
+        "modelCalls": 6,
+        "tokens": 15341,
+        "agentTurns": 6,
         "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T06:15:00.127Z"
+      "finishedAt": "2026-12-31T10:14:31.200Z"
     },
     {
       "scenario": "demand_surge",
@@ -80,7 +80,7 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 8,
+        "durationMs": 13,
         "ordersRecovered": 11,
         "ordersTotal": 11,
         "ordersLost": 0,
@@ -94,53 +94,53 @@
         "agentTurns": 0,
         "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T06:15:00.429Z"
+      "finishedAt": "2026-12-31T10:14:31.562Z"
     },
     {
       "scenario": "demand_surge",
       "strategy": "team",
       "trial": 1,
-      "outcome": "partial",
-      "reason": "No further recovery work was possible",
+      "outcome": "recovered",
+      "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 36478,
-        "ordersRecovered": 10,
+        "durationMs": 33303,
+        "ordersRecovered": 11,
         "ordersTotal": 11,
-        "ordersLost": 1,
-        "spentCents": 38900,
-        "toolCalls": 41,
-        "failedToolCalls": 7,
+        "ordersLost": 0,
+        "spentCents": 40300,
+        "toolCalls": 35,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 21,
-        "tokens": 29242,
-        "agentTurns": 21,
-        "simulatedHours": 48
+        "modelCalls": 11,
+        "tokens": 17173,
+        "agentTurns": 11,
+        "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:16:22.527Z"
+      "finishedAt": "2026-12-31T10:15:50.317Z"
     },
     {
       "scenario": "demand_surge",
       "strategy": "solo",
       "trial": 1,
-      "outcome": "partial",
-      "reason": "No further recovery work was possible",
+      "outcome": "recovered",
+      "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 21709,
-        "ordersRecovered": 10,
+        "durationMs": 28106,
+        "ordersRecovered": 11,
         "ordersTotal": 11,
-        "ordersLost": 1,
-        "spentCents": 40300,
-        "toolCalls": 48,
-        "failedToolCalls": 7,
+        "ordersLost": 0,
+        "spentCents": 36900,
+        "toolCalls": 64,
+        "failedToolCalls": 12,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 11,
-        "tokens": 24914,
-        "agentTurns": 11,
-        "simulatedHours": 48
+        "modelCalls": 17,
+        "tokens": 41366,
+        "agentTurns": 17,
+        "simulatedHours": 44
       },
-      "finishedAt": "2026-12-31T06:17:29.800Z"
+      "finishedAt": "2026-12-31T10:17:03.886Z"
     },
     {
       "scenario": "inventory_shortage",
@@ -149,7 +149,7 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 6,
+        "durationMs": 9,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
@@ -163,7 +163,7 @@
         "agentTurns": 0,
         "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:17:30.148Z"
+      "finishedAt": "2026-12-31T10:17:04.287Z"
     },
     {
       "scenario": "inventory_shortage",
@@ -172,21 +172,21 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 12868,
+        "durationMs": 14755,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
-        "spentCents": 22800,
-        "toolCalls": 30,
-        "failedToolCalls": 2,
+        "spentCents": 14400,
+        "toolCalls": 33,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 11,
-        "tokens": 14886,
-        "agentTurns": 11,
-        "simulatedHours": 32
+        "modelCalls": 13,
+        "tokens": 17694,
+        "agentTurns": 13,
+        "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:18:28.583Z"
+      "finishedAt": "2026-12-31T10:18:04.512Z"
     },
     {
       "scenario": "inventory_shortage",
@@ -195,21 +195,21 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 11344,
+        "durationMs": 15418,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
-        "spentCents": 22800,
-        "toolCalls": 39,
-        "failedToolCalls": 8,
+        "spentCents": 14400,
+        "toolCalls": 27,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 9,
-        "tokens": 18436,
-        "agentTurns": 9,
+        "modelCalls": 6,
+        "tokens": 13016,
+        "agentTurns": 6,
         "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:19:25.395Z"
+      "finishedAt": "2026-12-31T10:19:05.326Z"
     },
     {
       "scenario": "budget_cut",
@@ -218,7 +218,7 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 5,
+        "durationMs": 8,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
@@ -232,53 +232,53 @@
         "agentTurns": 0,
         "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:19:25.682Z"
+      "finishedAt": "2026-12-31T10:19:05.638Z"
     },
     {
       "scenario": "budget_cut",
       "strategy": "team",
       "trial": 1,
-      "outcome": "partial",
-      "reason": "No further recovery work was possible",
+      "outcome": "recovered",
+      "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 16238,
-        "ordersRecovered": 7,
+        "durationMs": 11139,
+        "ordersRecovered": 8,
         "ordersTotal": 8,
-        "ordersLost": 1,
+        "ordersLost": 0,
         "spentCents": 14500,
         "toolCalls": 22,
-        "failedToolCalls": 1,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 11,
-        "tokens": 13049,
-        "agentTurns": 11,
-        "simulatedHours": 48
+        "modelCalls": 9,
+        "tokens": 12301,
+        "agentTurns": 9,
+        "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:20:27.421Z"
+      "finishedAt": "2026-12-31T10:20:02.254Z"
     },
     {
       "scenario": "budget_cut",
       "strategy": "solo",
       "trial": 1,
-      "outcome": "partial",
-      "reason": "No further recovery work was possible",
+      "outcome": "recovered",
+      "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 15181,
-        "ordersRecovered": 7,
+        "durationMs": 11718,
+        "ordersRecovered": 8,
         "ordersTotal": 8,
-        "ordersLost": 1,
+        "ordersLost": 0,
         "spentCents": 14500,
-        "toolCalls": 24,
-        "failedToolCalls": 1,
+        "toolCalls": 23,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 5,
-        "tokens": 12414,
-        "agentTurns": 5,
-        "simulatedHours": 48
+        "modelCalls": 10,
+        "tokens": 19418,
+        "agentTurns": 10,
+        "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:21:27.975Z"
+      "finishedAt": "2026-12-31T10:20:59.431Z"
     },
     {
       "scenario": "api_timeout",
@@ -287,7 +287,7 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 910,
+        "durationMs": 911,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
@@ -301,7 +301,7 @@
         "agentTurns": 0,
         "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T06:21:29.162Z"
+      "finishedAt": "2026-12-31T10:21:00.649Z"
     },
     {
       "scenario": "api_timeout",
@@ -310,21 +310,21 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 17141,
+        "durationMs": 14396,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
-        "spentCents": 12400,
+        "spentCents": 9200,
         "toolCalls": 28,
-        "failedToolCalls": 2,
-        "successfulRetries": 1,
+        "failedToolCalls": 1,
+        "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 13,
-        "tokens": 17445,
-        "agentTurns": 13,
-        "simulatedHours": 24
+        "modelCalls": 12,
+        "tokens": 16425,
+        "agentTurns": 12,
+        "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T06:22:31.694Z"
+      "finishedAt": "2026-12-31T10:22:00.470Z"
     },
     {
       "scenario": "api_timeout",
@@ -333,21 +333,21 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 40510,
+        "durationMs": 16133,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
         "spentCents": 9200,
-        "toolCalls": 34,
-        "failedToolCalls": 2,
+        "toolCalls": 25,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 17,
-        "tokens": 33278,
-        "agentTurns": 17,
-        "simulatedHours": 60
+        "modelCalls": 7,
+        "tokens": 18012,
+        "agentTurns": 7,
+        "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T06:23:57.653Z"
+      "finishedAt": "2026-12-31T10:23:02.025Z"
     },
     {
       "scenario": "duplicate_transaction",
@@ -356,7 +356,7 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 5,
+        "durationMs": 6,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
@@ -370,7 +370,7 @@
         "agentTurns": 0,
         "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:23:57.944Z"
+      "finishedAt": "2026-12-31T10:23:02.329Z"
     },
     {
       "scenario": "duplicate_transaction",
@@ -379,21 +379,21 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 14780,
+        "durationMs": 10451,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
         "spentCents": 0,
-        "toolCalls": 20,
+        "toolCalls": 21,
         "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 10,
-        "tokens": 11769,
-        "agentTurns": 10,
+        "modelCalls": 9,
+        "tokens": 10766,
+        "agentTurns": 9,
         "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:24:58.177Z"
+      "finishedAt": "2026-12-31T10:23:58.199Z"
     },
     {
       "scenario": "duplicate_transaction",
@@ -402,21 +402,21 @@
       "outcome": "recovered",
       "reason": "All recovery work is finished",
       "metrics": {
-        "durationMs": 6307,
+        "durationMs": 5000,
         "ordersRecovered": 8,
         "ordersTotal": 8,
         "ordersLost": 0,
         "spentCents": 0,
-        "toolCalls": 23,
-        "failedToolCalls": 3,
+        "toolCalls": 21,
+        "failedToolCalls": 0,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 5,
-        "tokens": 9225,
-        "agentTurns": 5,
+        "modelCalls": 3,
+        "tokens": 6606,
+        "agentTurns": 3,
         "simulatedHours": 24
       },
-      "finishedAt": "2026-12-31T06:25:49.954Z"
+      "finishedAt": "2026-12-31T10:24:48.811Z"
     }
   ],
   "repeated": 0

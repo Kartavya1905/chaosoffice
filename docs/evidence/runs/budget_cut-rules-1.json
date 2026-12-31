@@ -1,0 +1,656 @@
+{
+ "id": "51f6c202-fe4a-43c5-83a3-eb0b84397a79",
+ "strategy": "rules",
+ "model": null,
+ "incident": {
+  "id": "b9b2966c-7f43-4f1d-814a-63472c5f8ae1",
+  "kinds": [
+   "budget_cut"
+  ],
+  "title": "Budget cut",
+  "description": "The recovery budget drops by two thirds as a delivery falls through.",
+  "effects": [
+   "Recovery budget cut from $450.00 to $150.00",
+   "PO-2 (6 × Backpack) was cancelled and $174.00 refunded"
+  ],
+  "status": "recovered"
+ },
+ "startedAt": "2026-12-31T10:19:04.036Z",
+ "status": "finished",
+ "outcome": "recovered",
+ "metrics": {
+  "durationMs": 8,
+  "ordersRecovered": 8,
+  "ordersTotal": 8,
+  "ordersLost": 0,
+  "spentCents": 14500,
+  "toolCalls": 21,
+  "failedToolCalls": 0,
+  "successfulRetries": 0,
+  "constraintViolations": 0,
+  "modelCalls": 0,
+  "tokens": 0,
+  "agentTurns": 0,
+  "simulatedHours": 24
+ },
+ "events": [
+  {
+   "type": "run_started",
+   "strategy": "rules",
+   "model": null,
+   "title": "Budget cut",
+   "seq": 1,
+   "at": 0
+  },
+  {
+   "type": "agent_activated",
+   "actor": "rules",
+   "reason": "Fixed rules, no AI",
+   "seq": 2,
+   "at": 0
+  },
+  {
+   "type": "decision",
+   "actor": "rules",
+   "source": "rules",
+   "summary": "Ship every order that stock already covers, earliest deadline first",
+   "evidence": [],
+   "seq": 3,
+   "at": 0
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-1",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 4,
+   "at": 0
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-1",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1002",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 5,
+   "at": 1
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-2",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 6,
+   "at": 1
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-2",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1002 to Trailhead Club ($195.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 7,
+   "at": 1
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-3",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 8,
+   "at": 1
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-3",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1001",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 9,
+   "at": 1
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-4",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 10,
+   "at": 2
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-4",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1001 to Maple Street Cafe ($166.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 11,
+   "at": 2
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-5",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 12,
+   "at": 2
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-5",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1003",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 13,
+   "at": 3
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-6",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 14,
+   "at": 3
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-6",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1003 to Corner Gym ($176.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 15,
+   "at": 3
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-7",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 16,
+   "at": 3
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-7",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1006",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 17,
+   "at": 3
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-8",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 18,
+   "at": 3
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-8",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1006 to Elm School ($168.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 19,
+   "at": 3
+  },
+  {
+   "type": "decision",
+   "actor": "rules",
+   "source": "rules",
+   "summary": "Buy the backpack shortage from the cheapest supplier",
+   "evidence": [
+    "northwind",
+    "brightline",
+    "harbor"
+   ],
+   "seq": 20,
+   "at": 4
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-9",
+   "actor": "rules",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "northwind",
+    "productId": "backpack",
+    "quantity": 5
+   },
+   "seq": 21,
+   "at": 4
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-9",
+   "actor": "rules",
+   "tool": "propose_purchase",
+   "summary": "PO-9: 5 × Backpack from Northwind Supply for $145.00, 24 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 22,
+   "at": 4
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-10",
+   "actor": "rules",
+   "tool": "review_spending",
+   "args": {
+    "purchaseOrderId": "PO-9",
+    "decision": "approve",
+    "reason": "Within the remaining budget"
+   },
+   "seq": 23,
+   "at": 4
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-10",
+   "actor": "rules",
+   "tool": "review_spending",
+   "summary": "Approved PO-9 ($145.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 24,
+   "at": 4
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-11",
+   "actor": "rules",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-9"
+   },
+   "seq": 25,
+   "at": 4
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-11",
+   "actor": "rules",
+   "tool": "execute_purchase",
+   "summary": "Placed PO-9 with Northwind Supply; arrives at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 26,
+   "at": 5
+  },
+  {
+   "type": "decision",
+   "actor": "rules",
+   "source": "rules",
+   "summary": "Receive deliveries in order of arrival and ship after each one",
+   "evidence": [],
+   "seq": 27,
+   "at": 5
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-12",
+   "actor": "rules",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-1"
+   },
+   "seq": 28,
+   "at": 5
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-12",
+   "actor": "rules",
+   "tool": "receive_delivery",
+   "summary": "Received 10 × Desk lamp from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 29,
+   "at": 5
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-13",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 30,
+   "at": 5
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-13",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1004",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 31,
+   "at": 5
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-14",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 32,
+   "at": 5
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-14",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1004 to Oak & Pine Studio ($288.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 33,
+   "at": 5
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-15",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 34,
+   "at": 6
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-15",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1007",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 35,
+   "at": 6
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-16",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 36,
+   "at": 6
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-16",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1007 to Riverside Library ($400.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 37,
+   "at": 6
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-17",
+   "actor": "rules",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-9"
+   },
+   "seq": 38,
+   "at": 6
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-17",
+   "actor": "rules",
+   "tool": "receive_delivery",
+   "summary": "Received 5 × Backpack from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 39,
+   "at": 6
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-18",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 40,
+   "at": 6
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-18",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1005",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 41,
+   "at": 7
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-19",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 42,
+   "at": 7
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-19",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1005 to City Hikers ($348.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 43,
+   "at": 7
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-20",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 44,
+   "at": 7
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-20",
+   "actor": "rules",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1008",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 45,
+   "at": 7
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-21",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 46,
+   "at": 7
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-21",
+   "actor": "rules",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1008 to Summit Camp ($262.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 47,
+   "at": 8
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "recovered",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$2858.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$145.00 of $150.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "1 purchase checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": true,
+      "detail": "8 of 8 delivered"
+     }
+    ],
+    "ordersFulfilled": 8,
+    "ordersTotal": 8
+   },
+   "final": true,
+   "seq": 48,
+   "at": 8
+  },
+  {
+   "type": "run_finished",
+   "outcome": "recovered",
+   "reason": "All recovery work is finished",
+   "metrics": {
+    "durationMs": 8,
+    "ordersRecovered": 8,
+    "ordersTotal": 8,
+    "ordersLost": 0,
+    "spentCents": 14500,
+    "toolCalls": 21,
+    "failedToolCalls": 0,
+    "successfulRetries": 0,
+    "constraintViolations": 0,
+    "modelCalls": 0,
+    "tokens": 0,
+    "agentTurns": 0,
+    "simulatedHours": 24
+   },
+   "seq": 49,
+   "at": 8
+  }
+ ],
+ "usedFallback": false
+}
