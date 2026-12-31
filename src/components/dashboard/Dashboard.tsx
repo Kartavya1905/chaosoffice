@@ -11,10 +11,17 @@ import { Feed } from "./Feed";
 import { Overview } from "./Overview";
 import { Records } from "./Records";
 import { Results } from "./Results";
-import { useSimulation } from "./use-simulation";
+import type { Simulation } from "./use-simulation";
 
-export function Dashboard({ model, benchmark }: { model: string | null; benchmark: BenchmarkReport | null }) {
-  const sim = useSimulation();
+interface Props {
+  sim: Simulation;
+  model: string | null;
+  benchmark: BenchmarkReport | null;
+  /** The switch between this page and the 3D office. */
+  views?: React.ReactNode;
+}
+
+export function Dashboard({ sim, model, benchmark, views }: Props) {
   // On a phone the office sits below the form, so bring it into view.
   const showOffice = () => {
     if (window.innerWidth < 1024) document.getElementById("office")?.scrollIntoView();
@@ -52,7 +59,8 @@ export function Dashboard({ model, benchmark }: { model: string | null; benchmar
           <h1 className="text-2xl font-semibold tracking-tight">ChaosOffice</h1>
           <p className="text-muted">Break the business. Watch AI rebuild it.</p>
         </div>
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          {views}
           <span className="text-muted">{model ? `AI model: ${model}` : "No AI model connected"}</span>
           <button
             type="button"

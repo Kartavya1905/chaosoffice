@@ -66,8 +66,19 @@ function apply(view: View, message: StreamMessage): View {
   }
 }
 
-const setAddress = (id: string | null, kind = "session") =>
-  window.history.replaceState(null, "", id ? `?${kind}=${id}` : window.location.pathname);
+/** Changes parts of the address and keeps the rest, so a chosen view survives a new run. */
+export function updateAddress(changes: Record<string, string | null>) {
+  const address = new URLSearchParams(window.location.search);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === null) address.delete(key);
+    else address.set(key, value);
+  }
+  const query = address.toString();
+  window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+}
+
+const setAddress = (id: string | null, kind: "session" | "recording" = "session") =>
+  updateAddress({ session: null, recording: null, ...(id ? { [kind]: id } : {}) });
 
 export function useSimulation() {
   const [view, setView] = useState<View>(fresh);
@@ -215,3 +226,5 @@ export function useSimulation() {
 
   return { ...view, start, watch, reset, skip };
 }
+
+export type Simulation = ReturnType<typeof useSimulation>;

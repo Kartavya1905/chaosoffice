@@ -5,6 +5,12 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Three.js objects are changed in place on every frame. These two rules are
+    // for components that React renders, and do not apply to a render loop.
+    files: ["src/components/immersive/**"],
+    rules: { "react-hooks/immutability": "off", "react-hooks/refs": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

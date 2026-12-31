@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { App } from "@/components/App";
 import { Results } from "@/components/dashboard/Results";
 import { roomsFrom } from "@/components/office/Office";
 import { TOOL_LABELS } from "@/lib/tools/labels";
@@ -18,13 +18,13 @@ it("every tool has a label and a department that may use it", () => {
 
 describe("dashboard", () => {
   it("says so when no AI model is connected, and offers only fixed rules", () => {
-    const html = renderToStaticMarkup(<Dashboard model={null} benchmark={null} />);
+    const html = renderToStaticMarkup(<App view="classic" model={null} benchmark={null} />);
     expect(html).toContain("No AI model connected");
     expect(html.match(/type="radio"[^>]*disabled=""/g)).toHaveLength(2);
   });
 
   it("shows no results before anything has run", () => {
-    const page = text(<Dashboard model="m" benchmark={null} />);
+    const page = text(<App view="classic" model="m" benchmark={null} />);
     expect(page).toContain("Open for business");
     expect(page).not.toContain("Independent checks");
     expect(page).not.toContain("How the three approaches compare");

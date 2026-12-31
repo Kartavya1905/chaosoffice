@@ -14,7 +14,7 @@ interface Row {
   facts?: string[];
 }
 
-function describe(event: ExecutionEvent): Row | null {
+export function describe(event: ExecutionEvent): Row | null {
   switch (event.type) {
     case "run_started":
       return { icon: Play, tone: "text-ink", title: `${STRATEGY_NAMES[event.strategy]} called in`, body: event.model ? `Model: ${event.model}` : "No AI model is used" };
@@ -53,7 +53,14 @@ function describe(event: ExecutionEvent): Row | null {
   }
 }
 
-export function Feed({ events, running, onSkip }: { events: ExecutionEvent[]; running: boolean; onSkip: () => void }) {
+interface Props {
+  events: ExecutionEvent[];
+  running: boolean;
+  onSkip: () => void;
+  height?: string;
+}
+
+export function Feed({ events, running, onSkip, height = "h-[28rem] lg:h-[46rem]" }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const follow = useRef(true);
   const lastTop = useRef(0);
@@ -82,7 +89,7 @@ export function Feed({ events, running, onSkip }: { events: ExecutionEvent[]; ru
           if (el.scrollHeight - el.scrollTop - el.clientHeight < 40) follow.current = true;
           lastTop.current = el.scrollTop;
         }}
-        className="h-[28rem] overflow-y-auto rounded-md border border-line bg-white lg:h-[46rem]"
+        className={`${height} overflow-y-auto rounded-md border border-line bg-white`}
       >
         {events.length === 0 && (
           <li className="p-4 text-sm text-muted">
