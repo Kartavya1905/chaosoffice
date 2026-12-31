@@ -74,7 +74,7 @@ export function CameraRig({ overview, follow, onFollowEnd, player, pad, active, 
     t.from.copy(camera.position);
     t.turn.copy(camera.quaternion);
     t.fov = (camera as THREE.PerspectiveCamera).fov;
-    t.time = t.overview !== null && t.overview !== overview && !live.current.settings.reducedMotion ? 0 : MOVE_SECONDS;
+    t.time = (t.overview === null ? overview : t.overview !== overview) && !live.current.settings.reducedMotion ? 0 : MOVE_SECONDS;
     t.overview = overview;
   }, [overview, journey, follow, camera]);
 
@@ -314,6 +314,7 @@ function OverviewControls({ still, control }: { still: boolean; control: Overvie
     if (asked.reset) {
       Object.assign(asked, { reset: false, turn: 0, zoom: 1 });
       Object.assign(goal.current, { turn: 0, zoom: 1 });
+      setFov(camera, OVERVIEW_FOV);
       overviewPose(camera.position, size.width, size.height);
       orbit.update();
       return;

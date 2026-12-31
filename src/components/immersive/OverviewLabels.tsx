@@ -25,19 +25,32 @@ const EDGE = 12;
 
 /** Lives inside the canvas and places the labels each frame. */
 export function LabelPlacer({ labels }: { labels: LabelElements }) {
-  const spare = useRef({ point: new THREE.Vector3(), centre: new THREE.Vector3() });
+  const spare = useRef({ point: new THREE.Vector3(), centre: new THREE.Vector3(), places: ANCHORS.map((anchor) => ({ ...anchor, x: 0, y: 0, left: false, shown: false })) });
   useFrame(({ camera, size }) => {
-    const { point, centre } = spare.current;
-    for (const { id, at, outside } of ANCHORS) {
+    const { point, centre, places } = spare.current;
+    for (const place of places) {
+      const element = labels.current?.[place.id];
+      if (!element) continue;
+      point.copy(place.at).project(camera);
+      place.left = point.x < centre.set(0, 1.5, place.at.z).project(camera).x;
+      const { offsetWidth: w, offsetHeight: h } = element;
+      const x = ((point.x + 1) / 2) * size.width - (place.outside ? (place.left ? w : 0) : w / 2);
+      place.x = Math.min(size.width - w - EDGE, Math.max(EDGE, x));
+      place.y = ((1 - point.y) / 2) * size.height - h / 2;
+      place.shown = point.z < 1;
+    }
+    // From the top down, so names never cover each other when zoomed out or turned.
+    places.sort((a, b) => a.y - b.y);
+    let left = -Infinity;
+    let right = -Infinity;
+    for (const { id, outside, left: onLeft, x, y, shown } of places) {
       const element = labels.current?.[id];
       if (!element) continue;
-      point.copy(at).project(camera);
-      const middle = centre.set(0, 1.5, at.z).project(camera).x;
-      const { offsetWidth: w, offsetHeight: h } = element;
-      const x = ((point.x + 1) / 2) * size.width - (outside ? (point.x < middle ? w : 0) : w / 2);
-      const y = ((1 - point.y) / 2) * size.height - h / 2;
-      element.style.transform = `translate(${Math.round(Math.min(size.width - w - EDGE, Math.max(EDGE, x)))}px, ${Math.round(y)}px)`;
-      element.style.visibility = point.z < 1 ? "visible" : "hidden";
+      const top = outside ? Math.max(y, onLeft ? left : right) : y;
+      if (outside && onLeft) left = top + element.offsetHeight + 4;
+      else if (outside) right = top + element.offsetHeight + 4;
+      element.style.transform = `translate(${Math.round(x)}px, ${Math.round(top)}px)`;
+      element.style.visibility = shown ? "visible" : "hidden";
     }
   });
   return null;
