@@ -39,7 +39,7 @@ You are the office manager in a 3D office you can walk through. Press the red bu
 
 ## Error handling
 
-Timed-out tools are retried twice. Repeating a payment never charges twice. Malformed model output is sent back with a correction. If an AI model is overloaded, the next one takes that decision, and a model that keeps failing is rested instead of being asked again and again. If none answers in time, fixed rules can finish the job, and the run says so. We tested a complete AI outage against a fake AI server: fixed rules took over within seconds, nothing was paid twice, and no later step was passed off as AI. If a visitor leaves, the run still finishes and is saved.
+Timed-out tools are retried twice. Repeating a payment never charges twice. Malformed model output is sent back with a correction. If an AI model is overloaded, the next one takes that decision, and a model that keeps failing is rested instead of being asked again and again. If none answers in time, fixed rules can finish the job, and the run says so. We tested a complete AI outage in a controlled local test with a fake AI server; it was not an outage observed in production. Fixed rules took over within seconds, nothing was paid twice, and no later step was passed off as AI. If a visitor leaves, the run still finishes and is saved.
 
 ## Challenges we ran into
 
@@ -53,7 +53,7 @@ Timed-out tools are retried twice. Repeating a payment never charges twice. Malf
 
 - No agent can propose, approve and pay for a purchase alone.
 - An agent cannot talk its way to a pass.
-- The same shop, tools and checks are used for all three approaches, so the comparison is fair.
+- All three approaches use the same initial scenarios, tool layer and verification rules, with the limitations disclosed.
 
 ## What we learned
 
@@ -69,7 +69,7 @@ Bookkeeping rules protect the money and stock records. A lost order does not bre
 
 - **Better facts beat more agents.** Our first benchmark was worse: 4 of 6 for one agent, 3 of 6 for the team. The recordings showed agents buying stock too late, because nobody had told them when it was needed. We gave both the same missing facts, changed no rule or check, and measured everything again.
 - **Separate roles cut wasted attempts.** The single agent had 14 tool calls refused or failed; the team had 1. The books stayed correct in every run.
-- **Facts again.** After this benchmark the team still sometimes bought from a supplier that was too slow. We now show agents who delivers in time, and show Finance which orders a late purchase would lose. In seven new live runs the team recovered fully six times. The seventh saved 7 of 8 orders, the most its budget allowed. The table above was measured before this change.
+- **Facts again.** After this benchmark the team still sometimes bought from a supplier that was too slow. We now show agents who delivers in time, and show Finance which orders a late purchase would lose. In seven exploratory live experiments the team then recovered fully six times, and once saved 7 of 8 orders, the most its budget allowed. That is not a general reliability guarantee. The table above was measured before this change.
 - One run per case is a small sample, so we do not claim that one approach is better.
 
 Finding this out before giving agents real authority is what ChaosOffice is for.
