@@ -58,6 +58,18 @@ describe("POST /api/runs", () => {
     expect((await response.json()).error).toContain("No AI model");
   });
 
+  it("refuses requests sent by another site", async () => {
+    const { POST } = await import("@/app/api/runs/route");
+    const response = await POST(
+      new Request("http://localhost/api/runs", {
+        method: "POST",
+        headers: { "sec-fetch-site": "cross-site" },
+        body: JSON.stringify({ strategy: "rules", disruptions: ["budget_cut"] }),
+      }),
+    );
+    expect(response.status).toBe(403);
+  });
+
   it("limits how often one address can start runs", async () => {
     const statuses = [];
     for (let i = 0; i < 13; i += 1) statuses.push((await post("{", "10.9.9.9")).status);

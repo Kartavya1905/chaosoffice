@@ -11,7 +11,8 @@
     "test": "vitest run",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
     "probe": "tsx scripts/probe.mts",
-    "benchmark": "tsx scripts/benchmark.mts"
+    "benchmark": "tsx scripts/benchmark.mts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",

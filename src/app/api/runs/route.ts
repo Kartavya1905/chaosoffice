@@ -25,6 +25,10 @@ const fail = (status: number, message: string, headers?: HeadersInit) =>
 
 /** Opens a fresh shop, disrupts it, and streams the recovery as it happens. */
 export async function POST(request: Request) {
+  // Other sites must not be able to spend this server's model quota.
+  if (request.headers.get("sec-fetch-site") === "cross-site")
+    return fail(403, "Runs can only be started from this site.");
+
   const parsedEnv = parseEnv(process.env);
   if (!parsedEnv.ok) return fail(503, "The server is not configured correctly.");
   const { env } = parsedEnv;
