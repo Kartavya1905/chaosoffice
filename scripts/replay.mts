@@ -12,7 +12,7 @@ const EVIDENCE = "docs/evidence/runs";
 const save = process.argv.includes("--save");
 if (save) mkdirSync(".data/sessions", { recursive: true });
 
-for (const file of readdirSync(EVIDENCE).sort()) {
+for (const file of readdirSync(EVIDENCE).filter((name) => name.endsWith(".json")).sort()) {
   const run: RunRecord = JSON.parse(readFileSync(`${EVIDENCE}/${file}`, "utf8"));
   const { session, problems } = await replayRun(run);
   if (problems.length) process.exitCode = 1;

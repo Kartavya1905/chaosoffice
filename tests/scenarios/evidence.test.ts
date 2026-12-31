@@ -10,7 +10,7 @@ const EVIDENCE = "docs/evidence/runs";
 const load = (name: string) => JSON.parse(readFileSync(`${EVIDENCE}/${name}`, "utf8"));
 
 describe("published benchmark evidence", () => {
-  it.each(readdirSync(EVIDENCE))("%s replays to its recorded verdict", async (file) => {
+  it.each(readdirSync(EVIDENCE).filter((name) => name.endsWith(".json")))("%s replays to its recorded verdict", async (file) => {
     expect((await replayRun(load(file))).problems).toEqual([]);
   });
 
@@ -23,7 +23,7 @@ describe("published benchmark evidence", () => {
   });
 
   it("notices a tampered recording", async () => {
-    const run = load("supplier_cancellation-rules-1.json");
+    const run = load("../superseded/supplier_cancellation-team-local-model.json");
     expect((await replayRun({ ...run, outcome: "recovered" })).problems).not.toEqual([]);
   });
 });
