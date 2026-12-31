@@ -12,10 +12,10 @@ Every milestone is tested, recorded in [PROGRESS.md](PROGRESS.md) and committed 
 | M04 | Orchestration and memory | Dynamic routing, handoffs, budgets, run history | Runs finish alone within limits; order varies by incident | Scripted and live runs | M03 | Done |
 | M05 | Chaos and recovery | Six disruptions, custom input, retries, fallbacks | Each disruption changes state; failure is reported as failure | One scenario test each | M04 | Done |
 | M06 | Interface | One dashboard: office, chaos panel, feed, results | Usable on desktop and phone, by keyboard | Browser checks | M05 | Done |
-| M07 | Benchmarks | Rules, single agent and team on identical starts | Results are measured, stored and reproducible | Runner tests | M05 | Running |
+| M07 | Benchmarks | Rules, single agent and team on identical starts | Results are measured, stored and reproducible | Runner tests | M05 | Done |
 | M08 | Hardening | Security, limits, adversarial cases | No known critical or high defect | Full suite, abuse cases | M06, M07 | Done |
 | M09 | Release | Public repository, live deployment | Live app completes a real recovery | Live smoke test | M08 | Done |
-| M10 | Documentation | README, architecture evidence | A newcomer can run it from the README | Fresh clone | M09 | In progress |
-| M11 | Submission pack | Screenshots, cover, copy, script, audit | Everything but the video is ready | Link and claim check | M10 | In progress |
+| M10 | Documentation | README, architecture evidence | A newcomer can run it from the README | Fresh clone | M09 | Done |
+| M11 | Submission pack | Screenshots, cover, copy, script, audit | Everything but the video is ready | Link and claim check | M10 | Done; video deferred |
 
 **Demo video: `DEFERRED — AWAITING EXPLICIT USER APPROVAL`.** No recording, narration, editing or upload happens before that approval.

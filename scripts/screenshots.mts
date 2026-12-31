@@ -27,7 +27,7 @@ interface Shot {
 
 const SHOTS: Shot[] = [
   { name: "start", url: base, width: 1440, height: 960, until: "Break the business" },
-  { name: "agents-at-work", url: recording, width: 1440, height: 960, until: "approved", scrollTo: "#office" },
+  { name: "agents-at-work", url: recording, width: 1440, height: 960, until: "approved" },
   { name: "verdict", url: recording, width: 1440, height: 960, until: "Recorded benchmark run", scrollTo: "#result" },
   { name: "benchmark", url: base, width: 1440, height: 1200, until: "How the three approaches compare", scrollTo: "#benchmark" },
   { name: "phone", url: recording, width: 390, height: 844, until: "approved", scrollTo: "#office" },
@@ -86,7 +86,8 @@ try {
     writeFileSync(`docs/submission/images/${shot.name}.png`, Buffer.from(data, "base64"));
     console.log(`${shot.name}.png, page wider than screen: ${await evaluate("document.documentElement.scrollWidth > innerWidth")}`);
   }
-  socket.close();
+  await send("Browser.close").catch(() => {});
 } finally {
   child.kill();
 }
+process.exit(0);

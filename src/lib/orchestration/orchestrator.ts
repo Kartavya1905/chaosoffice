@@ -184,7 +184,9 @@ export async function runRecovery(options: RunOptions): Promise<RunRecord> {
       reason ??
       (report.outcome === "recovered"
         ? "All recovery work is finished"
-        : "No further recovery work was possible"),
+        : pendingWork(run.state).length
+          ? "The agents stopped making progress with work still open"
+          : "No further recovery work was possible"),
     metrics: record.metrics,
   });
   await save();

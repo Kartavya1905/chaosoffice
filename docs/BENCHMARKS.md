@@ -44,7 +44,7 @@ Each cell shows the verdict, orders delivered and money spent.
 
 ## Limits of this benchmark
 
-- One run per approach and disruption. The model's answers vary, so a small difference between the two AI approaches is not evidence that one is better.
+- One run per approach and disruption. The model's answers vary, so a small difference between the two AI approaches is not evidence that one is better. For example, a later team run on the live app delivered only 6 of 8 orders after the supplier cancelled: Operations tried to receive the same delivery twice and never took in the second one.
 - Times include queueing on Google's free tier.
 - The fixed rules were written by people who knew these six disruptions. They cannot read a disruption described in words.
 - Supplier cancellation can be solved completely: a test delivers all eight orders for $379. Failing it is a planning mistake, not an impossible task.

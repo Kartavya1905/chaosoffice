@@ -40,3 +40,5 @@ Newest last. Only results that were actually observed are recorded here.
 - Benchmark runs can be watched as labelled recordings
 - Gemini connected with the owner's free key. The first live AI runs timed out because free capacity for the larger models is unreliable; the app now switches between models and records which one made each decision
 - One live run stopped at 4 of 8 orders because the Operations agent did not know that receiving a delivery moves time forward. The instructions were clarified, and the next live AI team run finished in 52 seconds with 7 of 8 orders
+- Benchmark: 18 runs on the live app, none repeated, every verdict confirmed by replay. Results in `BENCHMARKS.md`
+- Release checks on the live app: 27 smoke checks, a custom disruption, a refused prompt injection, and an AI team run in the browser with no console errors

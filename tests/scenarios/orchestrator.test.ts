@@ -113,6 +113,7 @@ describe("agents that misbehave", () => {
     const run = await start(["supplier_cancellation"], () => scriptedModel(() => turn([], { to: "procurement", message: "Try again" }))).result;
     const audits = run.events.filter((e) => e.type === "agent_activated" && e.actor === "verification");
     expect(audits.length).toBeLessThanOrEqual(3);
+    expect(run.events.at(-1)).toMatchObject({ reason: "The agents stopped making progress with work still open" });
     expect(run.outcome).toBe("unresolved");
   });
 });
