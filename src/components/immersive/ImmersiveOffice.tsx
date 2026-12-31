@@ -67,6 +67,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
   const relock = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const quality = settings.quality === "auto" ? measured : settings.quality;
+  const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const running = sim.phase === "running" || sim.phase === "starting";
   const overview = mode === "overview";
 
@@ -160,7 +161,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
     ["Shop clock", `Hour ${sim.business.clockHour}`],
   ];
   const glass = "border border-white/15 bg-[#0d1826]/80 backdrop-blur-sm";
-  const iconButton = "rounded-md border border-white/20 p-2 hover:bg-white/15";
+  const iconButton = "rounded-md border border-white/20 p-1.5 hover:bg-white/15 sm:p-2";
 
   return (
     <div ref={stage} className="absolute inset-0" data-ready={ready} data-quality={quality}>
@@ -173,7 +174,8 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
           onCreated={({ gl }) => {
             gl.domElement.addEventListener("webglcontextlost", (event) => {
               event.preventDefault();
-              onBroken();
+              // Leaving the 3D view also ends its context. Only a loss on screen is a failure.
+              if (gl.domElement.isConnected) onBroken();
             });
             setReady(true);
           }}
@@ -218,7 +220,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
                 ))}
               </dl>
             </div>
-            <div className={`flex items-center gap-2 rounded-lg p-1.5 ${glass}`}>
+            <div className={`flex max-w-full items-center gap-1.5 rounded-lg p-1.5 sm:gap-2 ${glass}`}>
               {settings.showFps && <span ref={fps} className="px-2 tabular-nums text-white/80" />}
               <ViewSwitch mode={mode} onChange={onMode} dark />
               <button type="button" aria-label="Map and directory" title="Map (M)" onClick={() => open("directory")} className={iconButton}><MapPinned aria-hidden="true" className="size-4" /></button>
@@ -267,7 +269,9 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
                         ? "Drag to turn, scroll to zoom, choose a department to visit it."
                         : locked
                           ? "Press Esc to free the mouse."
-                          : "Click the scene to look around. Walk ahead to the red button to cause a crisis.")}
+                          : touch
+                            ? "Drag to look, use the pad to walk."
+                            : "Click the scene to look around. Walk ahead to the red button to cause a crisis.")}
                 </p>
                 {sim.recording && <span className="shrink-0 text-white/70">Recording</span>}
                 {running && !overview && (

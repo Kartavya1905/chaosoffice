@@ -9,7 +9,7 @@ const JOBS: Record<AgentRole, string> = {
   procurement: "Compares suppliers and proposes purchases.",
   finance: "Checks the budget and approves or rejects spending.",
   operations: "Delivers orders and decides when shop time moves on.",
-  verification: "Checks cash, stock, approvals and orders with code, not with AI.",
+  verification: "Calls for the final checks. The checks themselves are code, not AI.",
 };
 
 function Facts({ title, items, empty }: { title: string; items: React.ReactNode[]; empty: string }) {

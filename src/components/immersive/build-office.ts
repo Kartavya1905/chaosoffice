@@ -46,8 +46,8 @@ function shell(k: Office) {
   for (const side of [-1, 1]) for (let i = 0; i < 9; i += 1) k.soft("slat", [0.09, 3.1, 0.07], [side * (3.75 + i * 0.16), 1.6, B + 0.05], 0.01);
   k.soft("plastic", [6.75, 3.0, 0.1], [0, 2, B + 0.06], 0.03);
   k.box("wood", [6.9, 0.5, 0.45], [0, 0.25, B + 0.25]);
-  plant(k, -3.4, -14.3, 1.25, 3);
-  plant(k, 3.4, -14.3, 1.25, 4);
+  plant(k, -4.35, -14.3, 1.25, 3);
+  plant(k, 4.35, -14.3, 1.25, 4);
 }
 
 function reception(k: Office) {

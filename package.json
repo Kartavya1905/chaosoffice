@@ -15,7 +15,9 @@
     "smoke": "node scripts/smoke.mjs",
     "brand": "tsx scripts/brand-images.tsx",
     "screenshots": "tsx scripts/screenshots.mts",
-    "replay": "tsx scripts/replay.mts"
+    "replay": "tsx scripts/replay.mts",
+    "tour": "tsx scripts/tour.mts",
+    "check:office": "tsx scripts/office-check.mts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

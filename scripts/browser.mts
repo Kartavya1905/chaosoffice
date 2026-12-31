@@ -5,13 +5,15 @@ import path from "node:path";
 
 export const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const CODES: Record<string, number> = { Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+
 /** Drives a headless Edge or Chrome directly, so no browser library is needed. */
-export async function openBrowser(port = 9333) {
+export async function openBrowser(port = 9333, flags: string[] = []) {
   const program = process.env.BROWSER_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
   const profile = mkdtempSync(path.join(os.tmpdir(), "chaosoffice-shots-"));
   const child = spawn(program, [
     "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-    "--no-first-run", "--hide-scrollbars", "about:blank",
+    "--no-first-run", "--hide-scrollbars", ...flags, "about:blank",
   ]);
   let target: { webSocketDebuggerUrl: string } | undefined;
   for (let i = 0; i < 60 && !target; i += 1) {
@@ -73,9 +75,9 @@ export async function openBrowser(port = 9333) {
       if (!found) throw new Error(`No button called "${name}"`);
     },
     key: async (code: string, key: string, ms = 60) => {
-      await send("Input.dispatchKeyEvent", { type: "keyDown", code, key });
+      await send("Input.dispatchKeyEvent", { type: "keyDown", code, key, windowsVirtualKeyCode: CODES[key] ?? key.toUpperCase().charCodeAt(0) });
       await pause(ms);
-      await send("Input.dispatchKeyEvent", { type: "keyUp", code, key });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", code, key, windowsVirtualKeyCode: CODES[key] ?? key.toUpperCase().charCodeAt(0) });
     },
     picture: async () => Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"),
     close: async () => {

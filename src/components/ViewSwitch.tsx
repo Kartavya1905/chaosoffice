@@ -14,7 +14,7 @@ export function ViewSwitch({ mode, onChange, dark = false }: { mode: ViewMode; o
             type="button"
             aria-pressed={on}
             onClick={() => onChange(id)}
-            className={`rounded px-3 py-1 font-medium ${on ? (dark ? "bg-white text-ink" : "bg-ink text-white") : dark ? "text-white/80 hover:text-white" : "text-muted hover:text-ink"}`}
+            className={`rounded px-2 py-1 sm:px-3 font-medium ${on ? (dark ? "bg-white text-ink" : "bg-ink text-white") : dark ? "text-white/80 hover:text-white" : "text-muted hover:text-ink"}`}
           >
             {NAMES[id]}
           </button>

@@ -300,7 +300,8 @@ type Look = { role: AgentRole; g: ReturnType<typeof shapes>; m: Record<"shell" |
 /** Work clothes that tell the departments apart at a glance. */
 function Clothes({ role, g, m }: Look) {
   const plate = (w: number, h: number, px: number, py: number, material: THREE.Material, turn = 0) => (
-    <mesh position={[px, py, 0.133]} rotation={[0, 0, turn]} material={material}>
+    // Shirt, then jacket, then tie: each layer sits a little further out.
+    <mesh position={[px, py, material === m.shell ? 0.131 : material === m.coat ? 0.137 : 0.142]} rotation={[0, 0, turn]} material={material}>
       <boxGeometry args={[w, h, 0.014]} />
     </mesh>
   );

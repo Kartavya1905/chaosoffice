@@ -96,7 +96,7 @@ export const OBSTACLES: Obstacle[] = [
   { ...standing(9.9, 7.6, 1.0, 2.6, 0.8) },
   { ...standing(7.9, 7.6, 0.9, 1.3, 0.42) },
   // Plants.
-  ...([[-10.3, 10.3], [10.3, 10.3], [-3.3, 5.0], [10.3, 5.1], [-3.4, -14.3], [3.4, -14.3]] as const).map(([x, z]) => standing(x, z, 0.6, 0.6, 1.3)),
+  ...([[-10.3, 10.3], [10.3, 10.3], [-3.3, 5.0], [10.3, 5.1], [-4.35, -14.3], [4.35, -14.3]] as const).map(([x, z]) => standing(x, z, 0.6, 0.6, 1.3)),
   // Manager station.
   { ...standing(MANAGER.x, MANAGER.z, 3.5, 0.9, 1.02), owner: "manager" },
   // Meeting room.
