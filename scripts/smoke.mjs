@@ -32,7 +32,7 @@ const ids = await Promise.all(
     const id = messages[0].session.id;
     const saved = await fetch(`${base}/api/sessions/${id}`);
     const session = saved.ok ? await saved.json() : null;
-    check(`${kind} was saved`, session?.runs[0].events.length === events.length);
+    check(`${kind} was saved`, session?.runs[0]?.events.length === events.length);
     return id;
   }),
 );

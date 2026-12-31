@@ -18,7 +18,8 @@ export class BlobStore implements SessionStore {
     const found = await get(this.path(id), { access: "private", useCache: false });
     if (!found || found.statusCode !== 200) return null;
     const session = (await new Response(found.stream).json()) as SimulationSession;
-    return { session, etag: found.blob.etag };
+    // Compressed downloads carry a weak ETag (W/"..."), which a conditional write never matches.
+    return { session, etag: found.blob.etag.replace(/^W\//, "") };
   }
 
   private async write(session: SimulationSession, ifMatch?: string) {
