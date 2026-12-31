@@ -9,9 +9,9 @@
       "strategy": "rules",
       "trial": 1,
       "outcome": "partial",
-      "reason": "All work the agents could do is finished",
+      "reason": "No further recovery work was possible",
       "metrics": {
-        "durationMs": 10,
+        "durationMs": 18,
         "ordersRecovered": 7,
         "ordersTotal": 8,
         "ordersLost": 1,
@@ -25,53 +25,30 @@
         "agentTurns": 0,
         "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T04:48:18.812Z"
+      "finishedAt": "2026-12-31T05:22:57.649Z"
     },
     {
       "scenario": "supplier_cancellation",
       "strategy": "team",
       "trial": 1,
       "outcome": "partial",
-      "reason": "All work the agents could do is finished",
+      "reason": "No further recovery work was possible",
       "metrics": {
-        "durationMs": 1276282,
+        "durationMs": 678393,
         "ordersRecovered": 7,
         "ordersTotal": 8,
         "ordersLost": 1,
-        "spentCents": 36500,
+        "spentCents": 44100,
         "toolCalls": 30,
-        "failedToolCalls": 3,
+        "failedToolCalls": 2,
         "successfulRetries": 0,
         "constraintViolations": 0,
-        "modelCalls": 18,
-        "tokens": 19284,
-        "agentTurns": 17,
+        "modelCalls": 14,
+        "tokens": 16173,
+        "agentTurns": 14,
         "simulatedHours": 36
       },
-      "finishedAt": "2026-12-31T05:09:35.098Z"
-    },
-    {
-      "scenario": "demand_surge",
-      "strategy": "rules",
-      "trial": 1,
-      "outcome": "recovered",
-      "reason": "All work the agents could do is finished",
-      "metrics": {
-        "durationMs": 9,
-        "ordersRecovered": 11,
-        "ordersTotal": 11,
-        "ordersLost": 0,
-        "spentCents": 33100,
-        "toolCalls": 32,
-        "failedToolCalls": 0,
-        "successfulRetries": 0,
-        "constraintViolations": 0,
-        "modelCalls": 0,
-        "tokens": 0,
-        "agentTurns": 0,
-        "simulatedHours": 36
-      },
-      "finishedAt": "2026-12-31T05:12:48.194Z"
+      "finishedAt": "2026-12-31T05:34:16.051Z"
     }
   ]
 }

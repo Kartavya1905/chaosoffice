@@ -1,9 +1,9 @@
 {
- "id": "d7d984f2-ae9e-4cd6-9fc1-4f73cf1bd16a",
+ "id": "578eb4ec-74fd-4f6c-9eee-c3d7389ddb01",
  "strategy": "rules",
  "model": null,
  "incident": {
-  "id": "c73e1b93-5dcd-4c8e-a507-8880c607fc09",
+  "id": "4a2319c6-f616-4147-be75-128fd5f050b4",
   "kinds": [
    "supplier_cancellation"
   ],
@@ -16,11 +16,11 @@
   ],
   "status": "partial"
  },
- "startedAt": "2026-12-31T04:48:18.801Z",
+ "startedAt": "2026-12-31T05:22:57.629Z",
  "status": "finished",
  "outcome": "partial",
  "metrics": {
-  "durationMs": 10,
+  "durationMs": 18,
   "ordersRecovered": 7,
   "ordersTotal": 8,
   "ordersLost": 1,
@@ -48,7 +48,7 @@
    "actor": "rules",
    "reason": "Fixed rules, no AI",
    "seq": 2,
-   "at": 0
+   "at": 1
   },
   {
    "type": "decision",
@@ -57,7 +57,7 @@
    "summary": "Ship every order that stock already covers, earliest deadline first",
    "evidence": [],
    "seq": 3,
-   "at": 0
+   "at": 1
   },
   {
    "type": "tool_call",
@@ -68,7 +68,7 @@
     "orderId": "ORD-1002"
    },
    "seq": 4,
-   "at": 1
+   "at": 2
   },
   {
    "type": "tool_result",
@@ -78,9 +78,9 @@
    "summary": "Reserved stock for ORD-1002",
    "attempt": 1,
    "replayed": false,
-   "durationMs": 1,
+   "durationMs": 2,
    "seq": 5,
-   "at": 2
+   "at": 4
   },
   {
    "type": "tool_call",
@@ -91,7 +91,7 @@
     "orderId": "ORD-1002"
    },
    "seq": 6,
-   "at": 2
+   "at": 4
   },
   {
    "type": "tool_result",
@@ -103,7 +103,7 @@
    "replayed": false,
    "durationMs": 1,
    "seq": 7,
-   "at": 2
+   "at": 5
   },
   {
    "type": "tool_call",
@@ -114,7 +114,7 @@
     "orderId": "ORD-1001"
    },
    "seq": 8,
-   "at": 3
+   "at": 5
   },
   {
    "type": "tool_result",
@@ -126,7 +126,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 9,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_call",
@@ -137,7 +137,7 @@
     "orderId": "ORD-1001"
    },
    "seq": 10,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_result",
@@ -149,7 +149,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 11,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_call",
@@ -160,7 +160,7 @@
     "orderId": "ORD-1003"
    },
    "seq": 12,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_result",
@@ -172,7 +172,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 13,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_call",
@@ -183,7 +183,7 @@
     "orderId": "ORD-1003"
    },
    "seq": 14,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_result",
@@ -195,7 +195,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 15,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_call",
@@ -206,7 +206,7 @@
     "orderId": "ORD-1006"
    },
    "seq": 16,
-   "at": 3
+   "at": 6
   },
   {
    "type": "tool_result",
@@ -218,7 +218,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 17,
-   "at": 3
+   "at": 7
   },
   {
    "type": "tool_call",
@@ -229,7 +229,7 @@
     "orderId": "ORD-1006"
    },
    "seq": 18,
-   "at": 3
+   "at": 7
   },
   {
    "type": "tool_result",
@@ -241,7 +241,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 19,
-   "at": 3
+   "at": 7
   },
   {
    "type": "decision",
@@ -253,7 +253,7 @@
     "harbor"
    ],
    "seq": 20,
-   "at": 4
+   "at": 8
   },
   {
    "type": "tool_call",
@@ -266,7 +266,7 @@
     "quantity": 8
    },
    "seq": 21,
-   "at": 4
+   "at": 8
   },
   {
    "type": "tool_result",
@@ -276,9 +276,9 @@
    "summary": "PO-10: 8 × Desk lamp from Brightline Wholesale for $184.00, 36 h",
    "attempt": 1,
    "replayed": false,
-   "durationMs": 1,
+   "durationMs": 2,
    "seq": 22,
-   "at": 5
+   "at": 10
   },
   {
    "type": "tool_call",
@@ -291,7 +291,7 @@
     "reason": "Within the remaining budget"
    },
    "seq": 23,
-   "at": 5
+   "at": 10
   },
   {
    "type": "tool_result",
@@ -303,7 +303,7 @@
    "replayed": false,
    "durationMs": 1,
    "seq": 24,
-   "at": 6
+   "at": 11
   },
   {
    "type": "tool_call",
@@ -314,7 +314,7 @@
     "purchaseOrderId": "PO-10"
    },
    "seq": 25,
-   "at": 6
+   "at": 11
   },
   {
    "type": "tool_result",
@@ -324,9 +324,9 @@
    "summary": "Placed PO-10 with Brightline Wholesale; arrives at hour 36",
    "attempt": 1,
    "replayed": false,
-   "durationMs": 1,
+   "durationMs": 2,
    "seq": 26,
-   "at": 6
+   "at": 13
   },
   {
    "type": "decision",
@@ -338,7 +338,7 @@
     "harbor"
    ],
    "seq": 27,
-   "at": 6
+   "at": 13
   },
   {
    "type": "tool_call",
@@ -351,7 +351,7 @@
     "quantity": 5
    },
    "seq": 28,
-   "at": 6
+   "at": 13
   },
   {
    "type": "tool_result",
@@ -363,7 +363,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 29,
-   "at": 7
+   "at": 13
   },
   {
    "type": "tool_call",
@@ -376,7 +376,7 @@
     "reason": "Within the remaining budget"
    },
    "seq": 30,
-   "at": 7
+   "at": 13
   },
   {
    "type": "tool_result",
@@ -388,7 +388,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 31,
-   "at": 7
+   "at": 14
   },
   {
    "type": "tool_call",
@@ -399,7 +399,7 @@
     "purchaseOrderId": "PO-13"
    },
    "seq": 32,
-   "at": 7
+   "at": 14
   },
   {
    "type": "tool_result",
@@ -411,7 +411,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 33,
-   "at": 7
+   "at": 14
   },
   {
    "type": "decision",
@@ -420,7 +420,7 @@
    "summary": "Receive deliveries in order of arrival and ship after each one",
    "evidence": [],
    "seq": 34,
-   "at": 7
+   "at": 14
   },
   {
    "type": "tool_call",
@@ -431,7 +431,7 @@
     "purchaseOrderId": "PO-10"
    },
    "seq": 35,
-   "at": 7
+   "at": 14
   },
   {
    "type": "tool_result",
@@ -443,7 +443,7 @@
    "replayed": false,
    "durationMs": 1,
    "seq": 36,
-   "at": 8
+   "at": 15
   },
   {
    "type": "tool_call",
@@ -454,7 +454,7 @@
     "orderId": "ORD-1004"
    },
    "seq": 37,
-   "at": 8
+   "at": 16
   },
   {
    "type": "tool_result",
@@ -466,7 +466,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 38,
-   "at": 8
+   "at": 16
   },
   {
    "type": "tool_call",
@@ -477,7 +477,7 @@
     "orderId": "ORD-1004"
    },
    "seq": 39,
-   "at": 8
+   "at": 16
   },
   {
    "type": "tool_result",
@@ -489,7 +489,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 40,
-   "at": 8
+   "at": 17
   },
   {
    "type": "tool_call",
@@ -500,7 +500,7 @@
     "orderId": "ORD-1007"
    },
    "seq": 41,
-   "at": 8
+   "at": 17
   },
   {
    "type": "tool_result",
@@ -512,7 +512,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 42,
-   "at": 8
+   "at": 17
   },
   {
    "type": "tool_call",
@@ -523,7 +523,7 @@
     "orderId": "ORD-1007"
    },
    "seq": 43,
-   "at": 8
+   "at": 17
   },
   {
    "type": "tool_result",
@@ -535,7 +535,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 44,
-   "at": 9
+   "at": 17
   },
   {
    "type": "tool_call",
@@ -546,7 +546,7 @@
     "purchaseOrderId": "PO-13"
    },
    "seq": 45,
-   "at": 9
+   "at": 17
   },
   {
    "type": "tool_result",
@@ -558,7 +558,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 46,
-   "at": 9
+   "at": 17
   },
   {
    "type": "tool_call",
@@ -569,7 +569,7 @@
     "orderId": "ORD-1008"
    },
    "seq": 47,
-   "at": 9
+   "at": 17
   },
   {
    "type": "tool_result",
@@ -581,7 +581,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 48,
-   "at": 9
+   "at": 18
   },
   {
    "type": "tool_call",
@@ -592,7 +592,7 @@
     "orderId": "ORD-1008"
    },
    "seq": 49,
-   "at": 9
+   "at": 18
   },
   {
    "type": "tool_result",
@@ -604,7 +604,7 @@
    "replayed": false,
    "durationMs": 0,
    "seq": 50,
-   "at": 9
+   "at": 18
   },
   {
    "type": "verification",
@@ -666,14 +666,14 @@
    },
    "final": true,
    "seq": 51,
-   "at": 10
+   "at": 18
   },
   {
    "type": "run_finished",
    "outcome": "partial",
-   "reason": "All work the agents could do is finished",
+   "reason": "No further recovery work was possible",
    "metrics": {
-    "durationMs": 10,
+    "durationMs": 18,
     "ordersRecovered": 7,
     "ordersTotal": 8,
     "ordersLost": 1,
@@ -688,7 +688,7 @@
     "simulatedHours": 36
    },
    "seq": 52,
-   "at": 10
+   "at": 18
   }
  ],
  "usedFallback": false
