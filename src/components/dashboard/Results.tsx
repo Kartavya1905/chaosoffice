@@ -35,7 +35,7 @@ export function Results({ events }: { events: ExecutionEvent[] }) {
     ["Tool calls", String(m.toolCalls)],
     ["Refused or failed tool calls", String(m.failedToolCalls)],
     ["Retries that worked", String(m.successfulRetries)],
-    ["Rules broken", String(m.constraintViolations)],
+    ["Bookkeeping rules broken", String(m.constraintViolations)],
     ["AI calls", m.modelCalls ? `${m.modelCalls} (${m.tokens.toLocaleString("en-US")} tokens)` : "None"],
   ];
   const passed = audit.report.checks.filter((c) => c.passed).length;

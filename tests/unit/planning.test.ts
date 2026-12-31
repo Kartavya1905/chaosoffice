@@ -3,10 +3,10 @@ import { decide } from "@/lib/agents/decide";
 import { describeState } from "@/lib/agents/prompt";
 import { DEFAULT_LIMITS, RunContext } from "@/lib/orchestration/context";
 import { ModelError, type ModelErrorKind } from "@/lib/providers/provider";
-import { missedBy, neededBy, reservableTogether, shownHealth } from "@/lib/simulation/queries";
+import { missedBy, neededBy, offersFor, reservableTogether, shownHealth } from "@/lib/simulation/queries";
 import { createInitialState } from "@/lib/simulation/seed";
 import { runLabel } from "@/components/RunBadge";
-import type { ExecutionEvent, RunRecord } from "@/types/domain";
+import type { BusinessState, DisruptionKind, ExecutionEvent, RunRecord } from "@/types/domain";
 import { makeSession, toolbox } from "../helpers";
 
 describe("what agents are told", () => {
@@ -125,5 +125,34 @@ describe("what the run label claims", () => {
     const label = runLabel({ ...view, phase: "finished", recording, events: [started("team")] });
     expect(label).toMatchObject({ title: "RECORDED AI EXECUTION", source: "recording" });
     expect(label?.text).toContain("No new model calls are being made. Recorded on 31 December 2026, run 9db01d57");
+  });
+});
+
+describe("the cheapest way to save every order", () => {
+  /** Tries every split of units over the suppliers and keeps the cheapest that leaves no order short. */
+  const cheapestCents = (state: BusinessState) =>
+    state.inventory.reduce((total, { productId }) => {
+      const offers = offersFor(state, productId);
+      const units = neededBy(state, productId).reduce((sum, need) => sum + need.units, 0);
+      let best = Infinity;
+      const buy = (i: number, left: number, cost: number, plan: number[]) => {
+        if (cost >= best) return;
+        if (i < offers.length) {
+          for (let n = 0; n <= Math.min(left, offers[i].units); n += 1) buy(i + 1, left - n, cost + n * offers[i].unitCostCents, [...plan, n]);
+          return;
+        }
+        const placed = plan.flatMap((quantity, k) =>
+          quantity ? [{ ...state.purchaseOrders[0], id: `X${k}`, productId, quantity, status: "ordered" as const, arrivesAtHour: offers[k].arrivesAt }] : [],
+        );
+        if (!neededBy({ ...state, purchaseOrders: [...state.purchaseOrders, ...placed] }, productId).length) best = cost;
+      };
+      buy(0, units, 0, []);
+      return total + best;
+    }, 0);
+  const cost = (kinds: DisruptionKind[]) => cheapestCents(makeSession(kinds).state);
+
+  it("fits the $450 budget after a cancelled supplier, but not when lamps are lost as well", () => {
+    expect(cost(["supplier_cancellation"])).toBe(37_900);
+    expect(cost(["supplier_cancellation", "api_timeout"])).toBe(53_300);
   });
 });
