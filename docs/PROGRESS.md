@@ -38,4 +38,5 @@ Newest last. Only results that were actually observed are recorded here.
 - The first live smoke test failed: saves were refused because compressed reads return weak ETags. Fixed, covered by a test, and the full smoke test then passed on the live site
 - Runs now continue, and say so, if storage is unavailable
 - Benchmark runs can be watched as labelled recordings
-- Not yet tested: Gemini. Live AI runs need the owner's key
+- Gemini connected with the owner's free key. The first live AI runs timed out because free capacity for the larger models is unreliable; the app now switches between models and records which one made each decision
+- One live run stopped at 4 of 8 orders because the Operations agent did not know that receiving a delivery moves time forward. The instructions were clarified, and the next live AI team run finished in 52 seconds with 7 of 8 orders

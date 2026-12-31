@@ -74,7 +74,7 @@ No single agent can propose, approve and pay for a purchase.
 | One model stalls, refuses or hits a limit | The next model in the list gets the same request; each decision records which model made it |
 | Every model rate limited | Waits as long as the service asks, if the run has time |
 | Model unavailable | Fixed rules finish the job; the feed, the result and the saved run say so |
-| Agent makes no progress | It is skipped until something changes |
+| Agent makes no progress | It gets a second try, then is skipped until something changes |
 | Any limit reached | The run ends and is judged on what was really achieved |
 | Visitor leaves | The run finishes and is saved |
 | Storage fails or its free quota runs out | The run continues; the visitor is told it was not stored |
