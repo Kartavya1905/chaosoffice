@@ -8,9 +8,13 @@ It answers a question every company giving AI agents real authority will face: *
 
 ## Try it
 
+**Live app: [chaosoffice.vercel.app](https://chaosoffice.vercel.app)**
+
 1. Pick a disruption, stack several, or describe your own.
 2. Choose who repairs it: the AI team, one AI agent, or fixed rules with no AI.
 3. Press **Break the business** and watch every decision, tool call, refusal and retry.
+
+Every benchmark run can also be watched as a recording from the results table.
 
 A failed recovery is reported as failed. All money, orders and suppliers are simulated.
 
@@ -60,6 +64,8 @@ Sessions are saved to `.data/` locally. In production, connect a private Vercel 
 | --- | --- |
 | `npm run verify` | Types, lint, tests and production build |
 | `npm run probe -- api_timeout team` | One recovery in the terminal |
+| `npm run replay` | Replays the published runs and confirms their verdicts |
+| `npm run smoke -- https://…` | Checks a running copy end to end |
 | `npm run benchmark` | Measures all three approaches and updates the app's table |
 
 ## Built with

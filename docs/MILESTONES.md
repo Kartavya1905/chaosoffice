@@ -14,7 +14,7 @@ Every milestone is tested, recorded in [PROGRESS.md](PROGRESS.md) and committed 
 | M06 | Interface | One dashboard: office, chaos panel, feed, results | Usable on desktop and phone, by keyboard | Browser checks | M05 | Done |
 | M07 | Benchmarks | Rules, single agent and team on identical starts | Results are measured, stored and reproducible | Runner tests | M05 | Running |
 | M08 | Hardening | Security, limits, adversarial cases | No known critical or high defect | Full suite, abuse cases | M06, M07 | Done |
-| M09 | Release | Public repository, live deployment | Live app completes a real recovery | Live smoke test | M08 | Waiting for owner sign-in |
+| M09 | Release | Public repository, live deployment | Live app completes a real recovery | Live smoke test | M08 | Live; AI key pending |
 | M10 | Documentation | README, architecture evidence | A newcomer can run it from the README | Fresh clone | M09 | In progress |
 | M11 | Submission pack | Screenshots, cover, copy, script, audit | Everything but the video is ready | Link and claim check | M10 | In progress |
 

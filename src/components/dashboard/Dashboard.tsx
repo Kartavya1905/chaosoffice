@@ -1,6 +1,6 @@
 "use client";
 
-import type { BenchmarkReport } from "@/lib/benchmarks/types";
+import { recordingName, type BenchmarkReport } from "@/lib/benchmarks/types";
 import { operationalHealth } from "@/lib/simulation/queries";
 import type { RunRequest } from "@/lib/validation/run-request";
 import { Benchmarks } from "../benchmarks/Benchmarks";
@@ -15,11 +15,21 @@ import { useSimulation } from "./use-simulation";
 
 export function Dashboard({ model, benchmark }: { model: string | null; benchmark: BenchmarkReport | null }) {
   const sim = useSimulation();
-  const start = (request: RunRequest) => {
-    void sim.start(request);
-    // On a phone the office sits below the form, so bring it into view.
+  // On a phone the office sits below the form, so bring it into view.
+  const showOffice = () => {
     if (window.innerWidth < 1024) document.getElementById("office")?.scrollIntoView();
   };
+  const start = (request: RunRequest) => {
+    void sim.start(request);
+    showOffice();
+  };
+  const watch = (name: string) => {
+    void sim.watch(name);
+    if (window.innerWidth < 1024) showOffice();
+    else window.scrollTo({ top: 0 });
+  };
+  const teamRuns = benchmark?.results.filter((r) => r.strategy === "team") ?? [];
+  const showcase = teamRuns.find((r) => r.outcome === "recovered") ?? teamRuns[0];
   const running = sim.phase === "running" || sim.phase === "starting";
   const started = sim.events.find((e) => e.type === "run_started");
   const strategy = started?.type === "run_started" ? started.strategy : null;
@@ -63,6 +73,21 @@ export function Dashboard({ model, benchmark }: { model: string | null; benchmar
         </p>
       )}
 
+      {sim.recording && (
+        <p role="status" className="border-l-4 border-ink bg-white px-4 py-3">
+          Recorded benchmark run{sim.recording.model ? ` with ${sim.recording.model}` : ""}. These are the original
+          decisions and times; waiting is shortened and no AI is running now.
+        </p>
+      )}
+      {!model && showcase && sim.phase === "idle" && !sim.error && (
+        <p className="border-l-4 border-ink bg-white px-4 py-3">
+          Live AI is off because no model is connected.{" "}
+          <button type="button" onClick={() => watch(recordingName(showcase))} className="font-medium underline underline-offset-2">
+            Watch a recorded AI team run
+          </button>
+        </p>
+      )}
+
       <main className="flex flex-col gap-14">
         <div className="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_21rem]">
           <ChaosPanel model={model} busy={running} onStart={start} />
@@ -85,7 +110,7 @@ export function Dashboard({ model, benchmark }: { model: string | null; benchmar
           </div>
         </div>
         <Records business={sim.business} />
-        <Benchmarks report={benchmark} />
+        <Benchmarks report={benchmark} onWatch={watch} disabled={running} />
       </main>
 
       <footer className="border-t border-line py-4 text-sm text-muted">

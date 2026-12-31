@@ -34,7 +34,7 @@ Target length: about 2 minutes 45 seconds, inside the 2 to 4 minute guidance.
 >
 > Built for the Zyrelyx Global AI Hackathon. All transactions are simulated.
 >
-> Live app: [live URL]
-> Source code: [repository URL]
+> Live app: https://chaosoffice.vercel.app
+> Source code: https://github.com/Kartavya1905/chaosoffice
 
 **Thumbnail:** `images/thumbnail.png`

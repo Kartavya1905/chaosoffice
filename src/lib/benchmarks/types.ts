@@ -19,3 +19,7 @@ export interface BenchmarkReport {
   trials: number;
   results: BenchmarkResult[];
 }
+
+/** File name of a run's recording in docs/evidence/runs, without the extension. */
+export const recordingName = (r: Pick<BenchmarkResult, "scenario" | "strategy" | "trial">) =>
+  `${r.scenario}-${r.strategy}-${r.trial}`;

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createInitialState } from "@/lib/simulation/seed";
 import type { RunRequest } from "@/lib/validation/run-request";
-import type { BusinessState, ExecutionEvent, SimulationSession } from "@/types/domain";
+import type { BusinessState, ExecutionEvent, RunRecord, SimulationSession } from "@/types/domain";
 import type { StreamMessage } from "@/types/stream";
 
 export type Phase = "idle" | "starting" | "running" | "finished";
@@ -16,6 +16,8 @@ interface View {
   events: ExecutionEvent[];
   error: string | null;
   saved: boolean;
+  /** Set while showing a benchmark recording instead of a live run. */
+  recording: RunRecord | null;
 }
 
 const fresh = (): View => ({
@@ -26,6 +28,7 @@ const fresh = (): View => ({
   events: [],
   error: null,
   saved: true,
+  recording: null,
 });
 
 /** Bursts of events are spaced out so people can follow them. Nothing is altered. */
@@ -44,6 +47,7 @@ function apply(view: View, message: StreamMessage): View {
     case "session":
       return {
         ...fresh(),
+        recording: view.recording,
         phase: "running",
         sessionId: message.session.id,
         business: message.session.state,
@@ -62,8 +66,8 @@ function apply(view: View, message: StreamMessage): View {
   }
 }
 
-const setAddress = (id: string | null) =>
-  window.history.replaceState(null, "", id ? `?session=${id}` : window.location.pathname);
+const setAddress = (id: string | null, kind = "session") =>
+  window.history.replaceState(null, "", id ? `?${kind}=${id}` : window.location.pathname);
 
 export function useSimulation() {
   const [view, setView] = useState<View>(fresh);
@@ -135,6 +139,34 @@ export function useSimulation() {
     [drain, stop],
   );
 
+  /** Plays a benchmark recording through the same view as a live run. */
+  const watch = useCallback(
+    async (name: string) => {
+      stop();
+      const mine = generation.current;
+      setView({ ...fresh(), phase: "starting" });
+      try {
+        const [response, { replayRun }] = await Promise.all([
+          fetch(`/api/recordings/${encodeURIComponent(name)}`),
+          import("@/lib/benchmarks/replay"),
+        ]);
+        if (!response.ok) throw new Error();
+        const recording = (await response.json()) as RunRecord;
+        const { messages } = await replayRun(recording);
+        if (mine !== generation.current) return;
+        setAddress(name, "recording");
+        setView((v) => ({ ...v, recording }));
+        queue.current = messages;
+        drain();
+      } catch {
+        if (mine !== generation.current) return;
+        setAddress(null);
+        setView({ ...fresh(), error: "That recording could not be loaded." });
+      }
+    },
+    [drain, stop],
+  );
+
   const reset = useCallback(() => {
     stop();
     setAddress(null);
@@ -149,7 +181,13 @@ export function useSimulation() {
 
   // A shared or reloaded address shows the saved run.
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("session");
+    const address = new URLSearchParams(window.location.search);
+    const name = address.get("recording");
+    if (name) {
+      void watch(name);
+      return;
+    }
+    const id = address.get("session");
     if (!id) return;
     const mine = generation.current;
     fetch(`/api/sessions/${encodeURIComponent(id)}`)
@@ -173,7 +211,7 @@ export function useSimulation() {
         setAddress(null);
         setView((v) => ({ ...v, error: "That saved run no longer exists. Here is a new shop." }));
       });
-  }, []);
+  }, [watch]);
 
-  return { ...view, start, reset, skip };
+  return { ...view, start, watch, reset, skip };
 }

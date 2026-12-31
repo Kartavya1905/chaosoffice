@@ -30,3 +30,12 @@ Newest last. Only results that were actually observed are recorded here.
 
 - 107 of 107 tests passed; type check and lint clean; `npm audit --omit=dev` reported 0 vulnerabilities
 - `scripts/smoke.mjs` passed against the local production build with fixed rules: security headers, all six disruptions in parallel, saved and isolated sessions, a run that outlives its visitor, bad input refused
+
+## M09: release (31 December 2026)
+
+- Public repository created; CI passes on Linux
+- Live at https://chaosoffice.vercel.app with a private Vercel Blob store
+- The first live smoke test failed: saves were refused because compressed reads return weak ETags. Fixed, covered by a test, and the full smoke test then passed on the live site
+- Runs now continue, and say so, if storage is unavailable
+- Benchmark runs can be watched as labelled recordings
+- Not yet tested: Gemini. Live AI runs need the owner's key

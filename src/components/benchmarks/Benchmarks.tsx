@@ -1,5 +1,5 @@
 import { DISRUPTION_CATALOG } from "@/lib/simulation/disruptions";
-import type { BenchmarkReport, BenchmarkResult } from "@/lib/benchmarks/types";
+import { recordingName, type BenchmarkReport, type BenchmarkResult } from "@/lib/benchmarks/types";
 import { DISRUPTIONS, type Strategy } from "@/types/domain";
 import { formatDuration } from "../dashboard/Results";
 import { OUTCOMES, STRATEGY_NAMES, displayMoney } from "../labels";
@@ -7,7 +7,13 @@ import { OUTCOMES, STRATEGY_NAMES, displayMoney } from "../labels";
 const STRATEGIES: Strategy[] = ["rules", "solo", "team"];
 const sum = (runs: BenchmarkResult[], pick: (r: BenchmarkResult) => number) => runs.reduce((n, r) => n + pick(r), 0);
 
-export function Benchmarks({ report }: { report: BenchmarkReport | null }) {
+interface Props {
+  report: BenchmarkReport | null;
+  onWatch: (name: string) => void;
+  disabled: boolean;
+}
+
+export function Benchmarks({ report, onWatch, disabled }: Props) {
   if (!report || report.results.length === 0) return null;
   const by = (strategy: Strategy) => report.results.filter((r) => r.strategy === strategy);
   const totals: [string, (runs: BenchmarkResult[]) => string][] = [
@@ -53,6 +59,15 @@ export function Benchmarks({ report }: { report: BenchmarkReport | null }) {
                           <span className="block text-sm tabular-nums text-muted">
                             {r.metrics.ordersRecovered} of {r.metrics.ordersTotal} orders, {displayMoney(r.metrics.spentCents)}
                           </span>
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => onWatch(recordingName(r))}
+                            aria-label={`Watch the recording: ${DISRUPTION_CATALOG[scenario].label}, ${STRATEGY_NAMES[s]}`}
+                            className="text-sm underline underline-offset-2 disabled:opacity-40"
+                          >
+                            Watch
+                          </button>
                         </span>
                       ))}
                     </td>

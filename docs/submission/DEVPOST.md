@@ -12,8 +12,8 @@ Break the business. Watch AI rebuild it.
 
 ## Links
 
-- Live app: **[live URL]**
-- Source code: **[repository URL]**
+- Live app: https://chaosoffice.vercel.app
+- Source code: https://github.com/Kartavya1905/chaosoffice
 - Video: **[video URL, after approval]**
 
 ## Inspiration
