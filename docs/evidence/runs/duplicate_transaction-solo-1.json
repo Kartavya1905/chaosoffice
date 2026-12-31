@@ -1,0 +1,761 @@
+{
+ "id": "16b4b53d-3c64-46ef-9b62-19781f5ec9d3",
+ "strategy": "solo",
+ "model": "gemini-3.5-flash-lite (3 backups)",
+ "incident": {
+  "id": "3020dbe7-c290-4ce5-aeab-6c2ad2496c1e",
+  "kinds": [
+   "duplicate_transaction"
+  ],
+  "title": "Double charge",
+  "description": "A supplier payment is taken from the account twice.",
+  "effects": [
+   "$200.00 for PO-1 left the account a second time"
+  ],
+  "status": "recovered"
+ },
+ "startedAt": "2026-12-31T06:25:42.249Z",
+ "status": "finished",
+ "outcome": "recovered",
+ "metrics": {
+  "durationMs": 6307,
+  "ordersRecovered": 8,
+  "ordersTotal": 8,
+  "ordersLost": 0,
+  "spentCents": 0,
+  "toolCalls": 23,
+  "failedToolCalls": 3,
+  "successfulRetries": 0,
+  "constraintViolations": 0,
+  "modelCalls": 5,
+  "tokens": 9225,
+  "agentTurns": 5,
+  "simulatedHours": 24
+ },
+ "events": [
+  {
+   "type": "run_started",
+   "strategy": "solo",
+   "model": "gemini-3.5-flash-lite (3 backups)",
+   "title": "Double charge",
+   "seq": 1,
+   "at": 0
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 duplicate charge in the ledger; 8 orders waiting for stock to be reserved; 2 deliveries to receive",
+   "seq": 2,
+   "at": 0
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Reversing duplicate charge TX-4 and starting inventory reservations for pending orders.",
+   "evidence": [
+    "TX-4 (-$200.00, repeats purchase:PO-1)",
+    "ORD-1002 due hour 24: 3 backpack, status pending, can_reserve=yes",
+    "ORD-1001 due hour 30: 2 lamp + 5 notebook, status pending, can_reserve=yes"
+   ],
+   "seq": 3,
+   "at": 1347
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-1",
+   "actor": "solo",
+   "tool": "reverse_duplicate",
+   "args": {
+    "transactionId": "TX-4"
+   },
+   "seq": 4,
+   "at": 1347
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-1",
+   "actor": "solo",
+   "tool": "reverse_duplicate",
+   "summary": "Reversed TX-4 and recovered $200.00",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 5,
+   "at": 1347
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-2",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 6,
+   "at": 1347
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-2",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1002",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 7,
+   "at": 1348
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-3",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 8,
+   "at": 1348
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-3",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1001",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 9,
+   "at": 1348
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-4",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 10,
+   "at": 1348
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-4",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1005 still needs 3 × Backpack",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 11,
+   "at": 1348
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-5",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 12,
+   "at": 1348
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-5",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1003",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 13,
+   "at": 1348
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-6",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 14,
+   "at": 1348
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-6",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1004 still needs 2 × Desk lamp",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 15,
+   "at": 1348
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-7",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 16,
+   "at": 1348
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-7",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1006",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 17,
+   "at": 1348
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-8",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 18,
+   "at": 1348
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-8",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1007 still needs 2 × Desk lamp",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 19,
+   "at": 1348
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "4 orders ready to ship; 2 deliveries to receive",
+   "seq": 20,
+   "at": 1348
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Fulfilling reserved orders and receiving deliveries to progress the recovery process.",
+   "evidence": [
+    "Budget left: $450.00 of $450.00. Cash: $826.00",
+    "PO-1 arrives hour 24",
+    "PO-2 arrives hour 24"
+   ],
+   "seq": 21,
+   "at": 3083
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-9",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 22,
+   "at": 3083
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-9",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1002 to Trailhead Club ($195.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 23,
+   "at": 3083
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-10",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 24,
+   "at": 3083
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-10",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1001 to Maple Street Cafe ($166.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 25,
+   "at": 3083
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-11",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 26,
+   "at": 3083
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-11",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1003 to Corner Gym ($176.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 27,
+   "at": 3084
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-12",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 28,
+   "at": 3084
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-12",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1006 to Elm School ($168.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 29,
+   "at": 3084
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-13",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-1"
+   },
+   "seq": 30,
+   "at": 3084
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-13",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "summary": "Received 10 × Desk lamp from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 31,
+   "at": 3084
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "2 orders waiting for stock to be reserved; 1 delivery to receive",
+   "seq": 32,
+   "at": 3084
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Reserving inventory for eligible orders and receiving the incoming delivery of backpacks.",
+   "evidence": [
+    "ORD-1004 can_reserve=yes",
+    "ORD-1007 can_reserve=yes",
+    "PO-2 arrives hour 24"
+   ],
+   "seq": 33,
+   "at": 4128
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-14",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 34,
+   "at": 4128
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-14",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1004",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 35,
+   "at": 4128
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-15",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 36,
+   "at": 4128
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-15",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1007",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 37,
+   "at": 4128
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-16",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-2"
+   },
+   "seq": 38,
+   "at": 4128
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-16",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "summary": "Received 6 × Backpack from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 39,
+   "at": 4128
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "2 orders ready to ship; 2 orders waiting for stock to be reserved",
+   "seq": 40,
+   "at": 4128
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Reserving inventory for pending orders ORD-1005 and ORD-1008 as instructed.",
+   "evidence": [
+    "ORD-1005 status pending, can_reserve=yes",
+    "ORD-1008 status pending, can_reserve=yes"
+   ],
+   "seq": 41,
+   "at": 5142
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-17",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 42,
+   "at": 5142
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-17",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1005",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 43,
+   "at": 5142
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-18",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 44,
+   "at": 5142
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-18",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1008",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 45,
+   "at": 5142
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "4 orders ready to ship",
+   "seq": 46,
+   "at": 5142
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "model": "gemini-3.5-flash-lite",
+   "summary": "Fulfill all reserved orders that are ready to ship, and run verification.",
+   "evidence": [
+    "ORD-1005 due hour 32: status reserved",
+    "ORD-1004 due hour 40: status reserved",
+    "ORD-1007 due hour 72: status reserved"
+   ],
+   "seq": 47,
+   "at": 6306
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-19",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 48,
+   "at": 6306
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-19",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1005 to City Hikers ($348.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 49,
+   "at": 6306
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-20",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 50,
+   "at": 6306
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-20",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1004 to Oak & Pine Studio ($288.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 51,
+   "at": 6306
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-21",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 52,
+   "at": 6306
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-21",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1007 to Riverside Library ($400.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 53,
+   "at": 6306
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-22",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 54,
+   "at": 6306
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-22",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1008 to Summit Camp ($262.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 55,
+   "at": 6306
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-23",
+   "actor": "solo",
+   "tool": "run_verification",
+   "args": {},
+   "seq": 56,
+   "at": 6306
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-23",
+   "actor": "solo",
+   "tool": "run_verification",
+   "summary": "All 7 checks passed",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 57,
+   "at": 6307
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "recovered",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$2829.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$0.00 of $450.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "0 purchases checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": true,
+      "detail": "8 of 8 delivered"
+     }
+    ],
+    "ordersFulfilled": 8,
+    "ordersTotal": 8
+   },
+   "final": true,
+   "seq": 58,
+   "at": 6307
+  },
+  {
+   "type": "run_finished",
+   "outcome": "recovered",
+   "reason": "All recovery work is finished",
+   "metrics": {
+    "durationMs": 6307,
+    "ordersRecovered": 8,
+    "ordersTotal": 8,
+    "ordersLost": 0,
+    "spentCents": 0,
+    "toolCalls": 23,
+    "failedToolCalls": 3,
+    "successfulRetries": 0,
+    "constraintViolations": 0,
+    "modelCalls": 5,
+    "tokens": 9225,
+    "agentTurns": 5,
+    "simulatedHours": 24
+   },
+   "seq": 59,
+   "at": 6307
+  }
+ ],
+ "usedFallback": false
+}

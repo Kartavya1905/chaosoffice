@@ -42,7 +42,9 @@ Timed-out tools are retried twice. Repeating a payment never charges twice. Malf
 
 ## Challenges we ran into
 
-**[Complete from docs/BENCHMARKS.md once the AI runs are reviewed]**
+- **Agents that waited for nothing.** In one live run Operations stood by for a delivery, not knowing that receiving it is what moves time forward. The run stopped at four of eight orders. We clarified the instructions and gave agents a second try.
+- **A baseline that was too weak.** Our first single agent saw less of the work than the team did, so we gave it the same list and the same patience. The replaced runs are kept in the repository.
+- **Free AI capacity.** The larger free models often stalled. The app now switches to another model, and every decision names the model that made it.
 
 ## Accomplishments that we're proud of
 
@@ -52,7 +54,19 @@ Timed-out tools are retried twice. Repeating a payment never charges twice. Malf
 
 ## What we learned
 
-**[Complete from docs/BENCHMARKS.md once the AI runs are reviewed]**
+We measured all three approaches on the live app, once per disruption, and the AI team did not win:
+
+| | Fixed rules | One AI agent | AI team |
+|---|---|---|---|
+| Fully recovered | 5 of 6 | 4 of 6 | 3 of 6 |
+| Orders delivered | 50 of 51 | 49 of 51 | 48 of 51 |
+| Bookkeeping rules broken | 0 | 0 | 0 |
+
+- More agents did not mean better recovery. The AI lost orders by buying replacement stock too late, not by breaking rules.
+- Guardrails matter more than good intentions: 44 agent tool calls were refused or failed, and the books stayed correct.
+- One run per case is a small sample, so we do not claim the single agent is better than the team.
+
+Finding this out before giving agents real authority is what ChaosOffice is for.
 
 ## What's next
 
@@ -64,10 +78,11 @@ nextjs, react, typescript, tailwindcss, zod, gemini, ollama, vercel, vitest
 
 ## Credits and AI disclosure
 
-Third-party components: Next.js, React, Tailwind CSS, Zod, Lucide icons, the Vercel Blob client, the Geist typeface, Vitest and tsx. The benchmark model is Qwen2.5 7B, run with Ollama. The code, prompts and illustrations were made for this hackathon with AI coding assistance from Claude Code. All shop data is simulated.
+Third-party components: Next.js, React, Tailwind CSS, Zod, Lucide icons, the Vercel Blob client, the Geist typeface, Vitest and tsx. The live app and benchmark use Google Gemini Flash-Lite models on the free tier. Qwen2.5 7B, run with Ollama, was used during development. The code, prompts and illustrations were made for this hackathon with AI coding assistance from Claude Code. All shop data is simulated.
 
 ## Images
 
 - Cover: `images/cover.png` (3:2)
 - Logo: `images/logo.png`
+- Gallery: `images/start.png`, `images/agents-at-work.png`, `images/verdict.png`, `images/benchmark.png`, `images/phone.png`. The agent pictures show a recorded AI run, as the banner says
 - Video thumbnail: `images/thumbnail.png` (16:9)

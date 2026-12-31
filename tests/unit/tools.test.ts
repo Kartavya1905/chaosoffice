@@ -11,6 +11,8 @@ describe("starting state", () => {
   it("is healthy and satisfies every constraint", () => {
     const state = createInitialState();
     expect(operationalHealth(state)).toEqual({ level: "healthy", reasons: [] });
+    state.purchaseOrders[0].status = "proposed";
+    expect(operationalHealth(state)).toEqual({ level: "at_risk", reasons: ["1 purchase not placed yet"] });
     expect(checkConstraints(state).every((c) => c.passed)).toBe(true);
   });
 });

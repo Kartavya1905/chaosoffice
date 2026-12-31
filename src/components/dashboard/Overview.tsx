@@ -14,7 +14,7 @@ export function Overview({ business, incident }: { business: BusinessState; inci
   const left = business.budget.limitCents - committedCents(business);
   const open = incident && !["recovered"].includes(incident.status);
   const facts: { label: string; value: string; note?: string; tone?: string }[] = [
-    { label: "Health", value: HEALTH[health.level].label, tone: HEALTH[health.level].tone, note: health.reasons[0] ?? "Every order is covered" },
+    { label: "Health", value: HEALTH[health.level].label, tone: HEALTH[health.level].tone, note: health.reasons[0] ?? "No product is short" },
     { label: "Incidents", value: open ? "1 open" : "None", note: incident?.title },
     { label: "Orders waiting", value: String(business.orders.filter(isOpen).length), note: lost ? `${lost} lost` : undefined },
     { label: "Orders delivered", value: String(business.orders.filter((o) => o.status === "fulfilled").length), note: `of ${business.orders.length}` },

@@ -103,6 +103,9 @@ export function operationalHealth(state: BusinessState): {
     reasons.push(`${duplicates} duplicate charge${duplicates > 1 ? "s" : ""}`);
   if (state.faults.some((f) => f.remainingFailures !== 0))
     reasons.push("A supplier service is failing");
+  const unplaced = state.purchaseOrders.filter((po) => po.status === "proposed" || po.status === "approved").length;
+  if (unplaced)
+    reasons.push(`${unplaced} purchase${unplaced > 1 ? "s" : ""} not placed yet`);
   const severe = lost > 0 || short.length > 0 || duplicates > 0;
   return {
     level: severe ? "disrupted" : reasons.length ? "at_risk" : "healthy",

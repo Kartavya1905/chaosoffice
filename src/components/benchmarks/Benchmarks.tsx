@@ -33,6 +33,9 @@ export function Benchmarks({ report, onWatch, disabled }: Props) {
       <p className="mt-1 max-w-3xl text-muted">
         Each approach started from the same shop and the same disruption. These are recorded results, including the
         failures. Model: {report.model}. {report.environment}.
+        {report.repeated
+          ? ` ${report.repeated} AI ${report.repeated === 1 ? "run was" : "runs were"} repeated because the AI service stopped answering part-way.`
+          : ""}
       </p>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[40rem] text-left">

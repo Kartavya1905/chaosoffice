@@ -7,12 +7,12 @@ Target length: about 2 minutes 45 seconds, inside the 2 to 4 minute guidance.
 | Time | On screen | Narration |
 | --- | --- | --- |
 | 0:00 | The office, all calm. Eight orders waiting. | "Companies are starting to let AI agents buy, pay and ship. What happens when things go wrong?" |
-| 0:12 | Pick **Supplier cancellation**, choose **AI team**, press **Break the business**. | "This is ChaosOffice. I break a small shop, and five AI agents try to rebuild it." |
+| 0:12 | Pick **Supplier cancels**, choose **AI team**, press **Break the business**. | "This is ChaosOffice. I break a small shop, and five AI agents try to rebuild it." |
 | 0:25 | Rooms light up as agents work. The feed fills. | "Nobody scripted this order. The orchestrator looks at what is blocking the shop and picks who goes next." |
 | 0:50 | Open one feed entry: decision, tool calls, result. | "Each agent can only ask for tools it is allowed to use. Procurement proposes, Finance approves, Procurement pays." |
 | 1:10 | A refused or retried call, whichever this run produced. | "Bad requests are refused before they touch the books, and the agent has to find another way." |
 | 1:30 | The verdict and its seven checks. | "The agents do not grade themselves. Code recomputes cash, stock, approvals and orders. If they missed something, it says so." |
-| 1:50 | Benchmark table. | Read the measured result aloud, including where the rules or the single agent did better. |
+| 1:50 | Benchmark table. | "I measured all three approaches. Fixed rules fully recovered five of six disruptions, one agent four, and the AI team three. The team planned purchases badly, but no approach ever left the books wrong." |
 | 2:15 | Architecture diagram from the README. | "The model proposes, code disposes. Every change goes through one validated tool layer." |
 | 2:35 | The office again, with the tagline and link. | "ChaosOffice. Break the business. Watch AI rebuild it." |
 

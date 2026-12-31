@@ -14,6 +14,7 @@
     "benchmark": "tsx scripts/benchmark.mts",
     "smoke": "node scripts/smoke.mjs",
     "brand": "tsx scripts/brand-images.tsx",
+    "screenshots": "tsx scripts/screenshots.mts",
     "replay": "tsx scripts/replay.mts"
   },
   "dependencies": {

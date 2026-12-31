@@ -1,0 +1,1217 @@
+{
+ "id": "ecdd284c-7296-4bf0-b4d0-2af598c1fd0d",
+ "strategy": "team",
+ "model": "gemini-3.5-flash-lite (3 backups)",
+ "incident": {
+  "id": "7967d8d0-b847-40b8-a429-81af6e6b5ee7",
+  "kinds": [
+   "api_timeout"
+  ],
+  "title": "Supplier systems fail",
+  "description": "Northwind's ordering goes down, Harbor's is flaky, and lamps are lost.",
+  "effects": [
+   "Northwind Supply ordering service is not responding",
+   "Harbor Express ordering service is unstable",
+   "6 × Desk lamp destroyed; 0 left"
+  ],
+  "status": "recovered"
+ },
+ "startedAt": "2026-12-31T06:22:13.226Z",
+ "status": "finished",
+ "outcome": "recovered",
+ "metrics": {
+  "durationMs": 17141,
+  "ordersRecovered": 8,
+  "ordersTotal": 8,
+  "ordersLost": 0,
+  "spentCents": 12400,
+  "toolCalls": 28,
+  "failedToolCalls": 2,
+  "successfulRetries": 1,
+  "constraintViolations": 0,
+  "modelCalls": 13,
+  "tokens": 17445,
+  "agentTurns": 13,
+  "simulatedHours": 24
+ },
+ "events": [
+  {
+   "type": "run_started",
+   "strategy": "team",
+   "model": "gemini-3.5-flash-lite (3 backups)",
+   "title": "Supplier systems fail",
+   "seq": 1,
+   "at": 0
+  },
+  {
+   "type": "agent_activated",
+   "actor": "inventory",
+   "reason": "5 orders waiting for stock to be reserved",
+   "seq": 2,
+   "at": 0
+  },
+  {
+   "type": "decision",
+   "actor": "inventory",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am prioritizing reservations for pending orders marked as reservable, starting with the earliest deadlines to ensure critical shipments are secured.",
+   "evidence": [
+    "ORD-1002 (backpack) is the earliest deadline (hour 24) with can_reserve=yes.",
+    "ORD-1005 (backpack, bottle) is the next reservable order due at hour 32.",
+    "ORD-1003 (bottle) is due at hour 36 and ORD-1006 (notebook) is due at hour 48."
+   ],
+   "seq": 3,
+   "at": 3490
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-1",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 4,
+   "at": 3490
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-1",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1002",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 5,
+   "at": 3490
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-2",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 6,
+   "at": 3490
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-2",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1005 still needs 3 × Backpack",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 7,
+   "at": 3490
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-3",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 8,
+   "at": 3490
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-3",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1003",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 9,
+   "at": 3490
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-4",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 10,
+   "at": 3490
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-4",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1006",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 11,
+   "at": 3490
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-5",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 12,
+   "at": 3490
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-5",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1008 still needs 1 × Backpack",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 13,
+   "at": 3491
+  },
+  {
+   "type": "handoff",
+   "from": "inventory",
+   "to": "procurement",
+   "message": "Inventory reservations are processed; please address the lamp shortage and incoming supply delays.",
+   "seq": 14,
+   "at": 3491
+  },
+  {
+   "type": "agent_activated",
+   "actor": "procurement",
+   "reason": "1 product short",
+   "seq": 15,
+   "at": 3491
+  },
+  {
+   "type": "decision",
+   "actor": "procurement",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am addressing the lamp shortage of 4 units by sourcing from Harbor Express, as Northwind is unresponsive and Harbor offers the fastest delivery to meet upcoming deadlines.",
+   "evidence": [
+    "Shortage of 4 lamps identified.",
+    "Northwind ordering service is unresponsive.",
+    "Harbor Express offers lamps at $31.00 with 8-hour delivery, ensuring arrival before the earliest lamp-dependent order (ORD-1001) at hour 30."
+   ],
+   "seq": 16,
+   "at": 4553
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-6",
+   "actor": "procurement",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "harbor",
+    "productId": "lamp",
+    "quantity": 4
+   },
+   "seq": 17,
+   "at": 4553
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-6",
+   "actor": "procurement",
+   "tool": "propose_purchase",
+   "summary": "PO-4: 4 × Desk lamp from Harbor Express for $124.00, 8 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 18,
+   "at": 4553
+  },
+  {
+   "type": "handoff",
+   "from": "procurement",
+   "to": "finance",
+   "message": "Please approve the purchase of 4 lamps from Harbor Express to resolve the immediate shortage.",
+   "seq": 19,
+   "at": 4553
+  },
+  {
+   "type": "agent_activated",
+   "actor": "finance",
+   "reason": "1 purchase waiting for approval",
+   "seq": 20,
+   "at": 4553
+  },
+  {
+   "type": "decision",
+   "actor": "finance",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am approving the purchase of 4 lamps to address the inventory shortage, as it fits within the remaining budget.",
+   "evidence": [
+    "Budget remaining is $450.00, which covers the $124.00 cost of PO-4.",
+    "Inventory shows a need for 14 lamps with only 10 incoming, justifying the additional purchase.",
+    "PO-4 is the only pending purchase requiring review."
+   ],
+   "seq": 21,
+   "at": 5771
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-7",
+   "actor": "finance",
+   "tool": "review_spending",
+   "args": {
+    "purchaseOrderId": "PO-4",
+    "decision": "approve",
+    "reason": "Purchase is necessary to cover the lamp shortage and fits within the remaining budget."
+   },
+   "seq": 22,
+   "at": 5771
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-7",
+   "actor": "finance",
+   "tool": "review_spending",
+   "summary": "Approved PO-4 ($124.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 23,
+   "at": 5772
+  },
+  {
+   "type": "handoff",
+   "from": "finance",
+   "to": "procurement",
+   "message": "PO-4 has been approved. Please proceed with the order.",
+   "seq": 24,
+   "at": 5772
+  },
+  {
+   "type": "agent_activated",
+   "actor": "procurement",
+   "reason": "1 approved purchase to place",
+   "seq": 25,
+   "at": 5772
+  },
+  {
+   "type": "decision",
+   "actor": "procurement",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am executing the approved purchase for lamps and checking supplier availability to address the backpack shortage.",
+   "evidence": [
+    "PO-4 is approved and ready for execution.",
+    "ORD-1005 and ORD-1008 have backpack shortages.",
+    "Northwind is unresponsive, so I must check alternative suppliers for backpacks."
+   ],
+   "seq": 26,
+   "at": 6897
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-8",
+   "actor": "procurement",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-4"
+   },
+   "seq": 27,
+   "at": 6897
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-8",
+   "actor": "procurement",
+   "tool": "execute_purchase",
+   "code": "TIMEOUT",
+   "message": "Harbor Express ordering service timed out",
+   "attempt": 1,
+   "willRetry": true,
+   "seq": 28,
+   "at": 6897
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-8",
+   "actor": "procurement",
+   "tool": "execute_purchase",
+   "summary": "Placed PO-4 with Harbor Express; arrives at hour 8",
+   "attempt": 2,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 29,
+   "at": 7198
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-9",
+   "actor": "procurement",
+   "tool": "search_suppliers",
+   "args": {
+    "productId": "backpack"
+   },
+   "seq": 30,
+   "at": 7198
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-9",
+   "actor": "procurement",
+   "tool": "search_suppliers",
+   "summary": "Northwind Supply: $29.00, 24 h, 8 units; Brightline Wholesale: $33.00, 36 h, 10 units; Harbor Express: $43.00, 8 h, 6 units",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 31,
+   "at": 7198
+  },
+  {
+   "type": "handoff",
+   "from": "procurement",
+   "to": "finance",
+   "message": "PO-4 executed. Investigating backpack supply options to cover the remaining shortage.",
+   "seq": 32,
+   "at": 7198
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "3 orders ready to ship",
+   "seq": 33,
+   "at": 7199
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am fulfilling the three reserved orders immediately and then receiving the first available delivery to replenish stock for pending orders.",
+   "evidence": [
+    "ORD-1002, ORD-1003, and ORD-1006 are currently reserved and ready to ship.",
+    "PO-4 is the earliest delivery, arriving at hour 8.",
+    "Several orders are pending due to insufficient stock, requiring the incoming deliveries."
+   ],
+   "seq": 34,
+   "at": 8439
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-10",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1002"
+   },
+   "seq": 35,
+   "at": 8439
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-10",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1002 to Trailhead Club ($195.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 36,
+   "at": 8439
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-11",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 37,
+   "at": 8439
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-11",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1003 to Corner Gym ($176.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 38,
+   "at": 8439
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-12",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 39,
+   "at": 8439
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-12",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1006 to Elm School ($168.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 40,
+   "at": 8439
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-13",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-4"
+   },
+   "seq": 41,
+   "at": 8439
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-13",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "summary": "Received 4 × Desk lamp from Harbor Express at hour 8",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 42,
+   "at": 8439
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "Orders shipped and PO-4 received. Please check if the new stock allows reserving any of the pending orders.",
+   "seq": 43,
+   "at": 8439
+  },
+  {
+   "type": "agent_activated",
+   "actor": "inventory",
+   "reason": "1 order waiting for stock to be reserved",
+   "seq": 44,
+   "at": 8439
+  },
+  {
+   "type": "decision",
+   "actor": "inventory",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I have inspected the current inventory and identified that ORD-1001 is the only pending order eligible for reservation. I will proceed to reserve the necessary stock for this order.",
+   "evidence": [
+    "ORD-1001 is the only pending order with can_reserve=yes.",
+    "Current stock levels are sufficient to cover the requirements for ORD-1001 (2 lamps and 5 notebooks).",
+    "All other pending orders are marked can_reserve=no and cannot be processed."
+   ],
+   "seq": 45,
+   "at": 9417
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-14",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 46,
+   "at": 9417
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-14",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1001",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 47,
+   "at": 9417
+  },
+  {
+   "type": "handoff",
+   "from": "inventory",
+   "to": "operations",
+   "message": "ORD-1001 has been reserved. Please proceed with fulfillment if ready.",
+   "seq": 48,
+   "at": 9417
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "1 order ready to ship",
+   "seq": 49,
+   "at": 9417
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am fulfilling the reserved order ORD-1001 and then receiving the pending deliveries to update our stock levels.",
+   "evidence": [
+    "ORD-1001 is reserved and ready to ship.",
+    "PO-1 and PO-2 are both scheduled to arrive at hour 24.",
+    "No other orders are currently reserved."
+   ],
+   "seq": 50,
+   "at": 10413
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-15",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 51,
+   "at": 10413
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-15",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1001 to Maple Street Cafe ($166.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 52,
+   "at": 10413
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-16",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-1"
+   },
+   "seq": 53,
+   "at": 10413
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-16",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "summary": "Received 10 × Desk lamp from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 54,
+   "at": 10413
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "ORD-1001 fulfilled and PO-1 received. Please check if any new orders can be reserved with the updated stock.",
+   "seq": 55,
+   "at": 10413
+  },
+  {
+   "type": "agent_activated",
+   "actor": "inventory",
+   "reason": "2 orders waiting for stock to be reserved",
+   "seq": 56,
+   "at": 10414
+  },
+  {
+   "type": "decision",
+   "actor": "inventory",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am reserving inventory for the pending orders marked as reservable, prioritizing the earliest deadlines.",
+   "evidence": [
+    "ORD-1004 (due hour 40) needs 6 lamps, which are available in free stock.",
+    "ORD-1007 (due hour 72) needs 6 lamps and 8 notebooks, which are available in free stock.",
+    "ORD-1005 and ORD-1008 are marked can_reserve=no and will not be processed."
+   ],
+   "seq": 57,
+   "at": 11387
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-17",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 58,
+   "at": 11388
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-17",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1004",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 59,
+   "at": 11388
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-18",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 60,
+   "at": 11388
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-18",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1007",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 61,
+   "at": 11388
+  },
+  {
+   "type": "handoff",
+   "from": "inventory",
+   "to": "operations",
+   "message": "Reservations for ORD-1004 and ORD-1007 are complete. Please proceed with fulfillment for these orders.",
+   "seq": 62,
+   "at": 11388
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "2 orders ready to ship",
+   "seq": 63,
+   "at": 11388
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I will fulfill the reserved orders ORD-1004 and ORD-1007, then receive the incoming delivery of backpacks to address the pending orders.",
+   "evidence": [
+    "ORD-1004 and ORD-1007 are reserved and ready for fulfillment.",
+    "PO-2 (6 backpacks) is arriving at hour 24.",
+    "ORD-1005 and ORD-1008 are currently pending due to backpack shortages."
+   ],
+   "seq": 64,
+   "at": 12420
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-19",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 65,
+   "at": 12420
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-19",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1004 to Oak & Pine Studio ($288.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 66,
+   "at": 12420
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-20",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 67,
+   "at": 12420
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-20",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1007 to Riverside Library ($400.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 68,
+   "at": 12420
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-21",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-2"
+   },
+   "seq": 69,
+   "at": 12420
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-21",
+   "actor": "operations",
+   "tool": "receive_delivery",
+   "summary": "Received 6 × Backpack from Northwind Supply at hour 24",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 70,
+   "at": 12420
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "Backpacks have arrived. Please check if ORD-1005 and ORD-1008 can now be reserved.",
+   "seq": 71,
+   "at": 12420
+  },
+  {
+   "type": "agent_activated",
+   "actor": "inventory",
+   "reason": "2 orders waiting for stock to be reserved",
+   "seq": 72,
+   "at": 12420
+  },
+  {
+   "type": "decision",
+   "actor": "inventory",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am reserving inventory for the pending orders ORD-1005 and ORD-1008 as stock is now available.",
+   "evidence": [
+    "ORD-1005 requires 4 backpacks and 4 bottles, which are available in free stock.",
+    "ORD-1008 requires 2 backpacks and 6 bottles, which are available in free stock.",
+    "Backpack stock was recently replenished."
+   ],
+   "seq": 73,
+   "at": 13734
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-22",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 74,
+   "at": 13734
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-22",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1005",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 75,
+   "at": 13735
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-23",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 76,
+   "at": 13735
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-23",
+   "actor": "inventory",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1008",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 77,
+   "at": 13735
+  },
+  {
+   "type": "handoff",
+   "from": "inventory",
+   "to": "operations",
+   "message": "Inventory for ORD-1005 and ORD-1008 has been reserved. Please proceed with fulfillment.",
+   "seq": 78,
+   "at": 13735
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "2 orders ready to ship",
+   "seq": 79,
+   "at": 13735
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am fulfilling the orders that have reserved inventory, but I need to inspect the inventory first to confirm the stock levels for the pending orders.",
+   "evidence": [
+    "ORD-1005 and ORD-1008 are marked as reserved.",
+    "Current stock shows 1 backpack available, which is insufficient for the 6 backpacks required by the two orders.",
+    "No active purchases are currently in transit."
+   ],
+   "seq": 80,
+   "at": 14850
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-24",
+   "actor": "operations",
+   "tool": "inspect_inventory",
+   "args": {},
+   "seq": 81,
+   "at": 14850
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-24",
+   "actor": "operations",
+   "tool": "inspect_inventory",
+   "summary": "No product is short",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 82,
+   "at": 14850
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-25",
+   "actor": "operations",
+   "tool": "inspect_orders",
+   "args": {},
+   "seq": 83,
+   "at": 14850
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-25",
+   "actor": "operations",
+   "tool": "inspect_orders",
+   "summary": "2 open, 2 could ship from stock",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 84,
+   "at": 14851
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "Please check why the backpack stock is insufficient for the reserved orders ORD-1005 and ORD-1008.",
+   "seq": 85,
+   "at": 14851
+  },
+  {
+   "type": "agent_activated",
+   "actor": "operations",
+   "reason": "2 orders ready to ship",
+   "seq": 86,
+   "at": 14851
+  },
+  {
+   "type": "decision",
+   "actor": "operations",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am fulfilling the two reserved orders that are ready to ship, as they have sufficient stock.",
+   "evidence": [
+    "ORD-1005 status is reserved",
+    "ORD-1008 status is reserved",
+    "Current stock levels support fulfilling both orders"
+   ],
+   "seq": 87,
+   "at": 15923
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-26",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 88,
+   "at": 15923
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-26",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1005 to City Hikers ($348.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 89,
+   "at": 15923
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-27",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 90,
+   "at": 15923
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-27",
+   "actor": "operations",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1008 to Summit Camp ($262.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 91,
+   "at": 15923
+  },
+  {
+   "type": "handoff",
+   "from": "operations",
+   "to": "inventory",
+   "message": "Orders fulfilled. Please check if we need to restock any items now that stock levels have decreased.",
+   "seq": 92,
+   "at": 15923
+  },
+  {
+   "type": "agent_activated",
+   "actor": "verification",
+   "reason": "Check whether the business really recovered",
+   "seq": 93,
+   "at": 16042
+  },
+  {
+   "type": "decision",
+   "actor": "verification",
+   "source": "model",
+   "model": "gemini-3.1-flash-lite",
+   "summary": "I am initiating a full verification of the current business state to ensure all recovery goals are met.",
+   "evidence": [
+    "Budget remaining is $326.00 of $450.00.",
+    "No open orders are currently listed.",
+    "No shortages are reported for any product."
+   ],
+   "seq": 94,
+   "at": 17140
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-28",
+   "actor": "verification",
+   "tool": "run_verification",
+   "args": {},
+   "seq": 95,
+   "at": 17140
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-28",
+   "actor": "verification",
+   "tool": "run_verification",
+   "summary": "All 7 checks passed",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 96,
+   "at": 17140
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "recovered",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$2705.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$124.00 of $450.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "1 purchase checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": true,
+      "detail": "8 of 8 delivered"
+     }
+    ],
+    "ordersFulfilled": 8,
+    "ordersTotal": 8
+   },
+   "final": false,
+   "seq": 97,
+   "at": 17140
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "recovered",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$2705.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$124.00 of $450.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "1 purchase checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": true,
+      "detail": "8 of 8 delivered"
+     }
+    ],
+    "ordersFulfilled": 8,
+    "ordersTotal": 8
+   },
+   "final": true,
+   "seq": 98,
+   "at": 17141
+  },
+  {
+   "type": "run_finished",
+   "outcome": "recovered",
+   "reason": "All recovery work is finished",
+   "metrics": {
+    "durationMs": 17141,
+    "ordersRecovered": 8,
+    "ordersTotal": 8,
+    "ordersLost": 0,
+    "spentCents": 12400,
+    "toolCalls": 28,
+    "failedToolCalls": 2,
+    "successfulRetries": 1,
+    "constraintViolations": 0,
+    "modelCalls": 13,
+    "tokens": 17445,
+    "agentTurns": 13,
+    "simulatedHours": 24
+   },
+   "seq": 99,
+   "at": 17141
+  }
+ ],
+ "usedFallback": false
+}

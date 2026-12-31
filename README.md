@@ -43,6 +43,18 @@ flowchart TD
 
 More detail: [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [benchmarks](docs/BENCHMARKS.md), [progress and test evidence](docs/PROGRESS.md).
 
+## What we found
+
+Each approach repaired the same six disruptions once, on the live app:
+
+| | Fixed rules | One AI agent | AI team |
+|---|---|---|---|
+| Fully recovered | 5 of 6 | 4 of 6 | 3 of 6 |
+| Orders delivered | 50 of 51 | 49 of 51 | 48 of 51 |
+| Bookkeeping rules broken | 0 | 0 | 0 |
+
+The AI team did not win. AI runs lost orders by buying replacement stock too late, not by breaking rules. This is a small sample; [method, limits and every recorded run](docs/BENCHMARKS.md).
+
 ## Run it locally
 
 Needs Node.js 22 or later.
@@ -66,7 +78,8 @@ Sessions are saved to `.data/` locally. In production, connect a private Vercel 
 | `npm run probe -- api_timeout team` | One recovery in the terminal |
 | `npm run replay` | Replays the published runs and confirms their verdicts |
 | `npm run smoke -- https://…` | Checks a running copy end to end |
-| `npm run benchmark` | Measures all three approaches and updates the app's table |
+| `npm run benchmark` | Measures all three approaches and updates the app's table; `-- --url <address>` measures a running copy |
+| `npm run screenshots -- <address>` | Retakes the submission screenshots with Microsoft Edge |
 
 ## Built with
 
