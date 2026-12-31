@@ -1,0 +1,4 @@
+supplier_cancellation rules #1: partial, 7/8 orders, 0 turns, 0 tokens, 0 s
+supplier_cancellation team #1: partial, 7/8 orders, 17 turns, 19284 tokens, 1276 s
+supplier_cancellation solo #1: unresolved, 0/8 orders, 3 turns, 4937 tokens, 193 s
+demand_surge rules #1: recovered, 11/11 orders, 0 turns, 0 tokens, 0 s

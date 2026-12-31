@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { replayRun } from "@/lib/benchmarks/replay";
-import report from "@/data/benchmark.json";
+import json from "@/data/benchmark.json";
+import type { BenchmarkReport } from "@/lib/benchmarks/types";
+
+const report = json as unknown as BenchmarkReport;
 
 const EVIDENCE = "docs/evidence/runs";
 const load = (name: string) => JSON.parse(readFileSync(`${EVIDENCE}/${name}`, "utf8"));
