@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { List, MapPinned, RotateCcw, Settings as Gear } from "lucide-react";
+import { List, MapPinned, RotateCcw, RotateCw, Scan, Settings as Gear, ZoomIn, ZoomOut } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { recordingName, type BenchmarkReport } from "@/lib/benchmarks/types";
@@ -20,6 +20,7 @@ import type { Simulation } from "../dashboard/use-simulation";
 import { displayMoney, OUTCOMES } from "../labels";
 import { ViewSwitch } from "../ViewSwitch";
 import { CameraRig } from "./CameraRig";
+import { LabelPlacer, OverviewLabels, type LabelElements } from "./OverviewLabels";
 import { AgentPanel } from "./hud/AgentPanel";
 import { Minimap } from "./hud/Minimap";
 import { Panel } from "./hud/Panel";
@@ -62,6 +63,8 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
   const [showFeed, setShowFeed] = useState(false);
   const [seenResult, setSeenResult] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
+  const labels: LabelElements = useRef({});
+  const overviewControl = useRef({ turn: 0, zoom: 1, reset: false });
   const pad = useRef({ forward: 0, right: 0 });
   const fps = useRef<HTMLSpanElement>(null);
   const relock = useRef(false);
@@ -169,7 +172,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
         <Canvas
           shadows={quality === "low" ? false : "soft"}
           dpr={[1, DPR[quality]]}
-          camera={{ fov: 68, near: 0.05, far: 90, position: [SPAWN.x, 1.65, SPAWN.z] }}
+          camera={{ fov: 62, near: 0.05, far: 90, position: [SPAWN.x, 1.65, SPAWN.z] }}
           gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener("webglcontextlost", (event) => {
@@ -196,7 +199,9 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
             onTarget={setTarget}
             onUse={open}
             onLock={setLocked}
+            overviewControl={overviewControl}
           />
+          {overview && <LabelPlacer labels={labels} />}
           <PerformanceGuide auto={settings.quality === "auto"} quality={quality} onChange={setMeasured} readout={fps} />
           {quality === "high" && (
             <Suspense fallback={null}>
@@ -205,6 +210,8 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
           )}
         </Canvas>
       </div>
+
+      {entered && overview && <OverviewLabels labels={labels} agents={data.agents} onVisit={go} />}
 
       {entered && (
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 text-sm sm:p-4 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
@@ -286,7 +293,17 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
                 )}
               </div>
             </div>
-            <div className="hidden w-40 shrink-0 md:block" />
+            <div className="hidden w-48 shrink-0 justify-end md:flex">
+              {overview && (
+                <div role="group" aria-label="Overview camera" className={`flex gap-1 rounded-lg p-1.5 ${glass}`}>
+                  {OVERVIEW_BUTTONS.map(({ name, Icon, change }) => (
+                    <button key={name} type="button" aria-label={name} title={name} className="rounded-md p-1.5 hover:bg-white/15" onClick={() => change(overviewControl.current)}>
+                      <Icon aria-hidden="true" className="size-4" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </footer>
           {!overview && <TouchPad pad={pad} />}
         </div>
@@ -348,6 +365,15 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
     </div>
   );
 }
+
+type OverviewAsk = { turn: number; zoom: number; reset: boolean };
+const OVERVIEW_BUTTONS = [
+  { name: "Turn left", Icon: RotateCcw, change: (c: OverviewAsk) => void (c.turn -= Math.PI / 8) },
+  { name: "Turn right", Icon: RotateCw, change: (c: OverviewAsk) => void (c.turn += Math.PI / 8) },
+  { name: "Zoom in", Icon: ZoomIn, change: (c: OverviewAsk) => void (c.zoom *= 0.8) },
+  { name: "Zoom out", Icon: ZoomOut, change: (c: OverviewAsk) => void (c.zoom *= 1.25) },
+  { name: "Show the whole office", Icon: Scan, change: (c: OverviewAsk) => void (c.reset = true) },
+];
 
 const TITLES: Partial<Record<PanelId, string>> = {
   manager: "Manager station",

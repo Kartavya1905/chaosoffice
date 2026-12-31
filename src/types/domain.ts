@@ -217,7 +217,18 @@ type EventBody =
       willRetry: boolean;
     }
   | { type: "fallback"; actor: Actor; message: string }
-  | { type: "model_error"; actor: Actor; message: string; willRetry: boolean }
+  | {
+      type: "model_error";
+      actor: Actor;
+      message: string;
+      willRetry: boolean;
+      /** The next try, when there is one. */
+      attempt?: number;
+      maxAttempts?: number;
+      retryInMs?: number;
+    }
+  /** A backup model answered because the ones before it did not. Still real AI. */
+  | { type: "model_switch"; actor: Actor; model: string; skipped: { model: string; reason: string }[] }
   | { type: "verification"; report: VerificationReport; final: boolean }
   | { type: "run_finished"; outcome: RunOutcome; reason: string; metrics: RunMetrics };
 

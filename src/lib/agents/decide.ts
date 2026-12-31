@@ -1,11 +1,14 @@
 import type { Actor } from "@/types/domain";
 import { ModelError } from "@/lib/providers/provider";
+import { jitter } from "@/lib/providers/failover";
 import { LimitReached, type RunContext } from "@/lib/orchestration/context";
 import { decisionJsonSchema, decisionSchema, type Decision } from "./decision";
 import { systemPrompt, userPrompt } from "./prompt";
 
 const MAX_ATTEMPTS = 3;
-const MAX_WAIT_MS = 30_000;
+const MAX_WAIT_MS = 15_000;
+/** No retry can fix these. */
+const PERMANENT = new Set(["auth", "config", "quota"]);
 
 /** Asks the model for one validated decision, retrying what is worth retrying. */
 export async function decide(
@@ -24,6 +27,8 @@ export async function decide(
     handoff: handoff && `${handoff.from}: ${handoff.message}`,
   });
   let correction = "";
+  // One decision may use up at most this much time, so a dead model cannot freeze the shop.
+  const giveUpAt = run.elapsedMs() + 2 * run.limits.modelTimeoutMs;
 
   for (let attempt = 1; ; attempt += 1) {
     if (run.modelCalls >= run.limits.maxModelCalls)
@@ -39,16 +44,19 @@ export async function decide(
         timeoutMs: Math.max(1_000, Math.min(run.limits.modelTimeoutMs, run.remainingMs())),
       });
       run.tokens += reply.tokens;
+      if (reply.skipped && reply.model)
+        run.emit({ type: "model_switch", actor, model: reply.model, skipped: reply.skipped });
       return { ...parseDecision(reply.text), model: reply.model };
     } catch (error) {
       if (!(error instanceof ModelError)) throw error;
-      const wait = error.retryAfterMs ?? (error.kind === "invalid_output" ? 0 : 1_000 * 2 ** attempt);
+      const wait = error.retryAfterMs ?? (error.kind === "invalid_output" ? 0 : jitter(1_000 * 2 ** (attempt - 1)));
       const willRetry =
         attempt < MAX_ATTEMPTS &&
-        error.kind !== "auth" &&
+        !PERMANENT.has(error.kind) &&
+        run.elapsedMs() + wait < giveUpAt &&
         wait <= MAX_WAIT_MS &&
         wait < run.remainingMs();
-      run.emit({ type: "model_error", actor, message: error.message, willRetry });
+      run.emit({ type: "model_error", actor, message: error.message, willRetry, ...(willRetry ? { attempt: attempt + 1, maxAttempts: MAX_ATTEMPTS, retryInMs: wait } : {}) });
       if (!willRetry) throw error;
       if (error.kind === "invalid_output")
         correction = "\n\nYour last reply was not valid JSON for the required schema. Reply again with only that JSON.";

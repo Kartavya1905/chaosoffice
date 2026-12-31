@@ -112,3 +112,38 @@ export function operationalHealth(state: BusinessState): {
     reasons,
   };
 }
+
+/** Pending orders that current stock covers together, earliest deadline first. */
+export function reservableTogether(state: BusinessState): Set<string> {
+  const free = new Map(state.inventory.map((i) => [i.productId, freeStock(state, i.productId)]));
+  const ids = new Set<string>();
+  for (const order of state.orders.filter((o) => o.status === "pending").sort((a, b) => a.dueAtHour - b.dueAtHour)) {
+    if (order.lines.some((l) => free.get(l.productId)! < l.quantity)) continue;
+    for (const l of order.lines) free.set(l.productId, free.get(l.productId)! - l.quantity);
+    ids.add(order.id);
+  }
+  return ids;
+}
+
+/**
+ * Units of one product that neither stock nor purchases under way will cover,
+ * and the hour each is needed. It states the gap, not how to close it.
+ */
+export function neededBy(state: BusinessState, id: ProductId): { orderId: string; units: number; byHour: number }[] {
+  const underWay = state.purchaseOrders
+    .filter((po) => po.productId === id && ["proposed", "approved", "ordered"].includes(po.status))
+    .map((po) => ({ units: po.quantity, at: po.arrivesAtHour ?? state.clockHour + po.leadTimeHours }));
+  const supply = [{ units: freeStock(state, id), at: state.clockHour }, ...underWay].sort((a, b) => a.at - b.at);
+  const gaps = [];
+  for (const order of state.orders.filter((o) => o.status === "pending").sort((a, b) => a.dueAtHour - b.dueAtHour)) {
+    let units = order.lines.filter((l) => l.productId === id).reduce((sum, l) => sum + l.quantity, 0);
+    for (const batch of supply) {
+      if (batch.at > order.dueAtHour) break;
+      const used = Math.min(units, batch.units);
+      batch.units -= used;
+      units -= used;
+    }
+    if (units > 0) gaps.push({ orderId: order.id, units, byHour: order.dueAtHour });
+  }
+  return gaps;
+}

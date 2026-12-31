@@ -45,3 +45,18 @@ it("fails once every model has failed", async () => {
   const provider = new FailoverProvider([model("a", "timeout"), model("b", "rate_limit")]);
   await expect(provider.complete(request)).rejects.toMatchObject({ kind: "rate_limit" });
 });
+
+it("retires a model that is missing or out of quota, and does not ask it again in the same call", async () => {
+  for (const kind of ["config", "quota"] as const) {
+    const [gone, busy] = [model("gone", kind), model("busy", "unavailable")];
+    const provider = new FailoverProvider([gone, busy], 1_000, 0, 1);
+    await expect(provider.complete(request)).rejects.toMatchObject({ kind: "unavailable" });
+    expect(gone.complete).toHaveBeenCalledTimes(1);
+    expect(busy.complete).toHaveBeenCalledTimes(2);
+  }
+});
+
+it("names the models that were skipped", async () => {
+  const provider = new FailoverProvider([model("a", "unavailable"), model("b")]);
+  expect((await provider.complete(request)).skipped).toEqual([{ model: "a", reason: "no" }]);
+});

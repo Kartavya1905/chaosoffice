@@ -56,6 +56,7 @@ export function departmentOf(event: ExecutionEvent): AgentRole | null {
     case "agent_activated":
     case "decision":
     case "model_error":
+    case "model_switch":
     case "fallback":
       return isRole(event.actor) ? event.actor : null;
     case "handoff":
@@ -106,7 +107,10 @@ export function agentVisuals(events: readonly ExecutionEvent[], running: boolean
         Object.assign(agent, { status: event.willRetry ? "retry" : "error", tool: toolLabel(event.tool), error: event.message });
         break;
       case "model_error":
-        Object.assign(agent, { status: event.willRetry ? "retry" : "error", error: event.message });
+        Object.assign(agent, { status: event.willRetry ? "retry" : "error", tool: event.willRetry ? "Asking the AI again" : null, error: event.message });
+        break;
+      case "model_switch":
+        Object.assign(agent, { status: "thinking", tool: null, error: null });
         break;
       case "handoff":
         if (isRole(event.to) && event.to !== role) Object.assign(agent, { status: "communicating", message: { to: event.to, text: event.message } });

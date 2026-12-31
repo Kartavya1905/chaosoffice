@@ -5,12 +5,31 @@ import { OUTCOMES, displayMoney } from "../labels";
 export const formatDuration = (ms: number) =>
   ms < 1000 ? "under 1 s" : ms < 90_000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`;
 
+/** Says plainly which decisions came from AI, from a backup model, or from fixed rules. */
+export function whoDecided(events: ExecutionEvent[]): string[] {
+  const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  const decisions = events.filter((e) => e.type === "decision");
+  const ai = decisions.filter((e) => e.source === "model");
+  const rules = decisions.length - ai.length;
+  const models = new Map<string, number>();
+  for (const e of ai) if (e.model) models.set(e.model, (models.get(e.model) ?? 0) + 1);
+  const retries = events.filter((e) => e.type === "model_error" && e.willRetry).length;
+  const switches = events.filter((e) => e.type === "model_switch").length;
+  return [
+    ...(ai.length ? [`${count(ai.length, "AI decision")}${models.size ? `: ${[...models].map(([m, n]) => `${n} by ${m}`).join(", ")}` : ""}`] : []),
+    ...(rules ? [`${count(rules, "fixed-rule step")}, not AI`] : []),
+    ...(retries ? [`${count(retries, "AI retry", "AI retries")}`] : []),
+    ...(switches ? [`${count(switches, "time")} a backup AI model had to answer`] : []),
+  ];
+}
+
 export function Results({ events }: { events: ExecutionEvent[] }) {
   const finish = events.findLast((e) => e.type === "run_finished");
   const audit = events.findLast((e) => e.type === "verification");
   if (finish?.type !== "run_finished" || audit?.type !== "verification") return null;
   const { metrics: m, outcome, reason } = finish;
   const fallback = events.some((e) => e.type === "fallback");
+  const deciders = whoDecided(events);
   const facts: [string, string][] = [
     ["Orders delivered", `${m.ordersRecovered} of ${m.ordersTotal}`],
     ["Orders lost", String(m.ordersLost)],
@@ -40,6 +59,12 @@ export function Results({ events }: { events: ExecutionEvent[] }) {
               <dd className="font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
+          <div className="col-span-2 border-t border-line py-2">
+            <dt className="text-sm text-muted">Who decided</dt>
+            <dd className="text-sm">
+              <ul>{deciders.map((line) => <li key={line}>{line}</li>)}</ul>
+            </dd>
+          </div>
         </dl>
         <div>
           <h3 className="mb-1 font-semibold">Independent checks</h3>

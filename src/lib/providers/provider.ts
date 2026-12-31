@@ -1,7 +1,11 @@
 export type ModelErrorKind =
   | "rate_limit"
+  /** The free allowance for the day is used up. */
+  | "quota"
   | "timeout"
   | "auth"
+  /** The model does not exist or cannot take this kind of request. */
+  | "config"
   | "unavailable"
   | "invalid_output";
 
@@ -24,11 +28,18 @@ export interface ModelRequest {
   timeoutMs: number;
 }
 
+export interface SkippedModel {
+  model: string;
+  reason: string;
+}
+
 export interface ModelReply {
   text: string;
   tokens: number;
   /** The model that answered, when several could have. */
   model?: string;
+  /** Models that were asked first and did not answer. */
+  skipped?: SkippedModel[];
 }
 
 export interface ModelProvider {

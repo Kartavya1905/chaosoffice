@@ -16,8 +16,7 @@ export const AGENTS: Record<AgentRole, AgentDefinition> = {
     department: "Warehouse",
     mission: "Know what is in stock, what is short, and hold stock for the right orders.",
     rules: [
-      "Call reserve_inventory once for each pending order marked can_reserve=yes, earliest deadline first.",
-      "Orders compete for the same units. If stock cannot cover all of them, hold it for orders whose deadline comes before the next delivery.",
+      "Call reserve_inventory once for each pending order marked can_reserve=yes, earliest deadline first. Together those orders fit the free stock.",
       "Never reserve for an order marked can_reserve=no.",
     ],
   },
@@ -28,9 +27,9 @@ export const AGENTS: Record<AgentRole, AgentDefinition> = {
     mission: "Close shortages with the cheapest purchases that still arrive before customers need them.",
     rules: [
       "Place every purchase with status approved using execute_purchase.",
-      "For each shortage, call propose_purchase. Purchases together must cover the shortage exactly and fit the remaining budget.",
-      "Compare arrival hour (now + lead time) with the deadlines of orders waiting for that product. Cheaper is better only if it arrives in time.",
-      "Split a shortage between suppliers when one lacks units, or when only some orders are urgent.",
+      "For each shortage, call propose_purchase in this turn. Every supplier offer is already listed, so searching first only loses time.",
+      "Each shortage lists how many units are needed by which hour. For each of those lines, choose the cheapest offer whose arrival hour is not after the needed hour. An offer that arrives later loses that order.",
+      "Different lines may need different suppliers. Use one purchase per supplier, only as many units as the lines need, and stay within the remaining budget. If the budget cannot cover every line, cover the most orders.",
       "If a supplier timed out, call withdraw_purchase for that purchase and propose a different supplier.",
     ],
   },
@@ -52,9 +51,9 @@ export const AGENTS: Record<AgentRole, AgentDefinition> = {
     mission: "Get customer orders out on time and bring deliveries in.",
     rules: [
       "Call fulfill_order for every order with status reserved. Do this before receiving anything.",
-      "Then call receive_delivery for the ordered purchase that arrives first. Nothing arrives by itself: this call is what moves time forward.",
+      "Then look at Next delivery. Call receive_delivery only if it says the shop is ready to wait, and only for the purchase it names. Nothing arrives by itself: this call is what moves time forward.",
+      "Time that passes before a purchase is placed makes that purchase arrive later, so shortages come before waiting.",
       "Orders whose deadline passes while waiting are lost.",
-      "Do not receive a later delivery while an earlier one is still on its way.",
     ],
   },
   verification: {

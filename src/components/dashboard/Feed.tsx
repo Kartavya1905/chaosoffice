@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Lightbulb, Play, RotateCcw, ShieldCheck, TriangleAlert, Workflow, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, Lightbulb, Play, RotateCcw, ShieldCheck, Shuffle, TriangleAlert, Workflow, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toolLabel } from "@/lib/tools/labels";
 import type { ExecutionEvent } from "@/types/domain";
@@ -36,7 +36,9 @@ export function describe(event: ExecutionEvent): Row | null {
     case "tool_error":
       return { icon: event.willRetry ? RotateCcw : X, tone: "text-bad", title: `${toolLabel(event.tool)} ${event.willRetry ? "failed, trying again" : "refused"}`, body: event.message };
     case "model_error":
-      return { icon: TriangleAlert, tone: "text-bad", title: event.willRetry ? "AI model problem, trying again" : "AI model problem", body: event.message };
+      return { icon: TriangleAlert, tone: "text-bad", title: event.willRetry ? `AI model did not answer, asking again${event.attempt ? ` (try ${event.attempt} of ${event.maxAttempts})` : ""}` : "AI model did not answer", body: event.message };
+    case "model_switch":
+      return { icon: Shuffle, tone: "text-warn", title: "Backup AI model answered", body: `${event.model} took over. ${event.skipped.map((s) => `${s.model}: ${s.reason}`).join(". ")}` };
     case "fallback":
       return { icon: TriangleAlert, tone: "text-bad", title: "Fixed rules take over", body: event.message };
     case "verification": {

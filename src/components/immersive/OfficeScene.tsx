@@ -1,13 +1,13 @@
 "use client";
 
-import { Environment, Html, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { memo, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { BenchmarkReport } from "@/lib/benchmarks/types";
 import { CUBICLE, DEPARTMENT_LIST, DEPARTMENTS, MANAGER, MEETING, OFFICE, SEAT_Z, TARGETS, type TargetId } from "@/lib/immersive/office-config";
 import type { Quality } from "@/lib/immersive/settings";
-import { handoffs, isBusy, STATUS_LABELS, type AgentVisual } from "@/lib/immersive/state-adapter";
+import { handoffs, isBusy, type AgentVisual } from "@/lib/immersive/state-adapter";
 import type { AgentRole, ExecutionEvent } from "@/types/domain";
 import { ACTOR_NAMES } from "../labels";
 import { AgentCharacter } from "./AgentCharacter";
@@ -16,7 +16,7 @@ import { createMaterials, disposeMaterials } from "./materials";
 import type { Player } from "./player";
 import { Pulses } from "./Pulses";
 import { Surface, useScreen } from "./ScreenSurface";
-import { drawActivity, drawBenchmark, drawBrand, departmentRecords, drawBusinessWall, drawChip, drawDepartment, drawDirectory, drawManager, drawSign, STATUS_COLORS, type WallData } from "./screens";
+import { drawActivity, drawBenchmark, drawBrand, departmentRecords, drawBusinessWall, drawChip, drawDepartment, drawDirectory, drawManager, drawSign, type WallData } from "./screens";
 
 export interface OfficeData extends WallData {
   events: ExecutionEvent[];
@@ -195,30 +195,14 @@ function Department({ agent, data, lamp, overview, player, still, onVisit }: Dep
           </group>
         ))}
         <StatusLight status={agent.status} accent={accent} lamp={lamp} still={still} />
-        {!overview && (
-          <sprite position={[0, 1.83, SEAT_Z + 0.02]} scale={[0.95, 0.1685, 1]}>
-            <spriteMaterial map={chip} transparent depthWrite={false} toneMapped={false} />
-          </sprite>
-        )}
-        {overview && (
-          <Html position={[side * 1.9, 2.75, -2.6]} center zIndexRange={[5, 0]}>
-            <button
-              type="button"
-              onClick={() => onVisit(role)}
-              className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#0d1826]/90 px-3 py-1.5 text-sm font-medium text-white shadow-lg hover:border-white/60"
-            >
-              <span className="size-2.5 rounded-full" style={{ background: busy ? STATUS_COLORS[agent.status] : accent }} />
-              {ACTOR_NAMES[role]}
-              <span className="text-xs font-normal" style={{ color: STATUS_COLORS[agent.status] }}>{STATUS_LABELS[agent.status]}</span>
-            </button>
-          </Html>
-        )}
-        {overview && (
-          <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} onClick={(e) => e.delta < 5 && onVisit(role)}>
-            <planeGeometry args={[6.7, 5.6]} />
-            <meshBasicMaterial color={accent} transparent opacity={busy ? 0.28 : 0.0} depthWrite={false} />
-          </mesh>
-        )}
+        <sprite visible={!overview} position={[0, 1.83, SEAT_Z + 0.02]} scale={[0.95, 0.1685, 1]}>
+          <spriteMaterial map={chip} transparent depthWrite={false} toneMapped={false} />
+        </sprite>
+        {/* Always mounted: from above it is the click area and glows while the agent works. */}
+        <mesh visible={overview} position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} onClick={(e) => overview && e.delta < 5 && onVisit(role)}>
+          <planeGeometry args={[6.7, 5.6]} />
+          <meshBasicMaterial color={accent} transparent opacity={busy ? 0.3 : 0.0} depthWrite={false} />
+        </mesh>
       </group>
       <AgentCharacter agent={agent} player={player} still={still} />
     </group>

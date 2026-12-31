@@ -62,10 +62,16 @@ export class ChatCompletionsProvider implements ModelProvider {
     }
 
     // Provider error bodies can echo request details, so only the status is kept.
+    if (response.status === 429 && /PerDay/i.test(body))
+      throw new ModelError("quota", "The free allowance for today is used up");
     if (response.status === 429)
       throw new ModelError("rate_limit", "The model's rate limit was reached", retryDelay(response, body));
-    if (response.status === 401 || response.status === 403)
+    if (response.status === 401 || response.status === 403 || /API_KEY_INVALID|API key not valid/i.test(response.ok ? "" : body))
       throw new ModelError("auth", "The model service refused the credentials");
+    if (response.status === 400 || response.status === 404)
+      throw new ModelError("config", `The model cannot be used (answer ${response.status})`);
+    if (response.status === 503)
+      throw new ModelError("unavailable", "The model is overloaded");
     if (!response.ok)
       throw new ModelError("unavailable", `The model service answered ${response.status}`);
 
