@@ -1,0 +1,1435 @@
+{
+ "id": "50bc1caf-6cea-4cec-9df3-4cc5ea5b59b7",
+ "strategy": "solo",
+ "model": "qwen2.5:7b",
+ "incident": {
+  "id": "878b5b38-901e-49db-9650-c146304faca4",
+  "kinds": [
+   "supplier_cancellation"
+  ],
+  "title": "Supplier cancels",
+  "description": "Northwind stops trading and drops both deliveries on the way.",
+  "effects": [
+   "Northwind Supply stopped trading with the shop",
+   "PO-1 (10 × Desk lamp) was cancelled and $200.00 refunded",
+   "PO-2 (6 × Backpack) was cancelled and $174.00 refunded"
+  ],
+  "status": "partial"
+ },
+ "startedAt": "2026-12-31T05:34:16.054Z",
+ "status": "finished",
+ "outcome": "partial",
+ "metrics": {
+  "durationMs": 778605,
+  "ordersRecovered": 5,
+  "ordersTotal": 8,
+  "ordersLost": 3,
+  "spentCents": 31900,
+  "toolCalls": 45,
+  "failedToolCalls": 6,
+  "successfulRetries": 0,
+  "constraintViolations": 0,
+  "modelCalls": 13,
+  "tokens": 23674,
+  "agentTurns": 13,
+  "simulatedHours": 108
+ },
+ "events": [
+  {
+   "type": "run_started",
+   "strategy": "solo",
+   "model": "qwen2.5:7b",
+   "title": "Supplier cancels",
+   "seq": 1,
+   "at": 0
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "8 orders waiting for stock to be reserved; 2 products short",
+   "seq": 2,
+   "at": 0
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "First, reserve inventory for the urgent orders to meet their deadlines.",
+   "evidence": [
+    "ORD-1001 and ORD-1004 have the earliest deadlines and need immediate attention.",
+    "There is a shortage of 8 lamps and 5 backpacks.",
+    "The budget and cash are sufficient to cover the purchases."
+   ],
+   "seq": 3,
+   "at": 35468
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-1",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 4,
+   "at": 35468
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-1",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1001",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 5,
+   "at": 35468
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-2",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 6,
+   "at": 35468
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-2",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1004 still needs 2 × Desk lamp",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 7,
+   "at": 35468
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 order ready to ship; 5 orders waiting for stock to be reserved; 2 products short",
+   "seq": 8,
+   "at": 35468
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Reserve inventory for urgent orders and propose purchases to cover shortages.",
+   "evidence": [
+    "ORD-1001 is reserved and can ship.",
+    "ORD-1004 cannot be reserved due to insufficient stock.",
+    "Shortages exist for Desk lamps and backpacks."
+   ],
+   "seq": 9,
+   "at": 92249
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-3",
+   "actor": "solo",
+   "tool": "release_reservation",
+   "args": {
+    "orderId": "ORD-1001"
+   },
+   "seq": 10,
+   "at": 92249
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-3",
+   "actor": "solo",
+   "tool": "release_reservation",
+   "summary": "Released the stock held for ORD-1001",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 1,
+   "seq": 11,
+   "at": 92250
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-4",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 12,
+   "at": 92250
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-4",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1005",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 13,
+   "at": 92250
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-5",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 14,
+   "at": 92250
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-5",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1003",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 15,
+   "at": 92251
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-6",
+   "actor": "solo",
+   "tool": "search_suppliers",
+   "args": {
+    "productId": "backpack"
+   },
+   "seq": 16,
+   "at": 92251
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-6",
+   "actor": "solo",
+   "tool": "search_suppliers",
+   "summary": "Brightline Wholesale: $33.00, 36 h, 10 units; Harbor Express: $43.00, 8 h, 6 units",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 1,
+   "seq": 17,
+   "at": 92251
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-7",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "brightline",
+    "productId": "backpack",
+    "quantity": 5
+   },
+   "seq": 18,
+   "at": 92251
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-7",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "summary": "PO-6: 5 × Backpack from Brightline Wholesale for $165.00, 36 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 19,
+   "at": 92252
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "2 orders ready to ship; 4 orders waiting for stock to be reserved; 1 purchase waiting for approval; 1 product short",
+   "seq": 20,
+   "at": 92252
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Address the shortages for ORD-1004 and ORD-1003, and approve the pending purchase for ORD-1005.",
+   "evidence": [
+    "ORD-1004 still needs 2 × Desk lamp",
+    "ORD-1003 needs 8 × Bottle",
+    "PO-6: 5 × Backpack from Brightline Wholesale for $165.00, 36 h, is waiting for approval"
+   ],
+   "seq": 21,
+   "at": 150503
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-8",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "brightline",
+    "productId": "lamp",
+    "quantity": 2
+   },
+   "seq": 22,
+   "at": 150503
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-8",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "summary": "PO-7: 2 × Desk lamp from Brightline Wholesale for $46.00, 36 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 23,
+   "at": 150504
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-9",
+   "actor": "solo",
+   "tool": "review_spending",
+   "args": {
+    "purchaseOrderId": "PO-6",
+    "decision": "approve",
+    "reason": "covers the shortage and fits the remaining budget"
+   },
+   "seq": 24,
+   "at": 150504
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-9",
+   "actor": "solo",
+   "tool": "review_spending",
+   "summary": "Approved PO-6 ($165.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 25,
+   "at": 150504
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-10",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 26,
+   "at": 150504
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-10",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "ORD-1003 already has its stock",
+   "attempt": 1,
+   "replayed": true,
+   "durationMs": 0,
+   "seq": 27,
+   "at": 150504
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "2 orders ready to ship; 4 orders waiting for stock to be reserved; 1 approved purchase to place; 1 purchase waiting for approval; 1 product short",
+   "seq": 28,
+   "at": 150504
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Address the pending orders by reserving and purchasing the necessary inventory.",
+   "evidence": [
+    "ORD-1004 and ORD-1006 can be shipped if 2 × Desk lamp and 6 × Bottle are reserved.",
+    "ORD-1001, ORD-1003, and ORD-1005 are ready to ship but need inventory reservations.",
+    "PO-7 is proposed but needs approval."
+   ],
+   "seq": 29,
+   "at": 210639
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-11",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 30,
+   "at": 210639
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-11",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1004",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 31,
+   "at": 210639
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-12",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 32,
+   "at": 210639
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-12",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1006",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 33,
+   "at": 210639
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-13",
+   "actor": "solo",
+   "tool": "review_spending",
+   "args": {
+    "purchaseOrderId": "PO-7",
+    "decision": "approve",
+    "reason": "Meets budget and arrives on time."
+   },
+   "seq": 34,
+   "at": 210639
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-13",
+   "actor": "solo",
+   "tool": "review_spending",
+   "summary": "Approved PO-7 ($46.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 35,
+   "at": 210639
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-14",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-7"
+   },
+   "seq": 36,
+   "at": 210639
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-14",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "summary": "Placed PO-7 with Brightline Wholesale; arrives at hour 36",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 37,
+   "at": 210639
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "4 orders ready to ship; 1 approved purchase to place; 1 product short; 1 delivery on the way",
+   "seq": 38,
+   "at": 210640
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Address the shortages by placing a new purchase and fulfilling the reserved orders.",
+   "evidence": [
+    "ORD-1004 still needs 2 × Desk lamp",
+    "PO-7: 2 × Desk lamp from Brightline Wholesale for $46.00, 36 h",
+    "ORD-1003, ORD-1005, ORD-1006, ORD-1007, ORD-1008 are ready to ship"
+   ],
+   "seq": 39,
+   "at": 288422
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-15",
+   "actor": "solo",
+   "tool": "inspect_inventory",
+   "args": {},
+   "seq": 40,
+   "at": 288422
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-15",
+   "actor": "solo",
+   "tool": "inspect_inventory",
+   "summary": "Short: 6 × Desk lamp",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 41,
+   "at": 288423
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-16",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "harbor",
+    "productId": "lamp",
+    "quantity": 2
+   },
+   "seq": 42,
+   "at": 288423
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-16",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "summary": "PO-11: 2 × Desk lamp from Harbor Express for $62.00, 8 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 43,
+   "at": 288423
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-17",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-8"
+   },
+   "seq": 44,
+   "at": 288423
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-17",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "code": "NOT_FOUND",
+   "message": "Purchase PO-8 does not exist",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 45,
+   "at": 288423
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-18",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1003"
+   },
+   "seq": 46,
+   "at": 288423
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-18",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1003 to Corner Gym ($176.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 47,
+   "at": 288423
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-19",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1005"
+   },
+   "seq": 48,
+   "at": 288423
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-19",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1005 to City Hikers ($348.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 49,
+   "at": 288424
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-20",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1006"
+   },
+   "seq": 50,
+   "at": 288424
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-20",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1006 to Elm School ($168.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 51,
+   "at": 288424
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 order ready to ship; 1 approved purchase to place; 1 purchase waiting for approval; 1 product short; 1 delivery on the way",
+   "seq": 52,
+   "at": 288424
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Address the shortage of desk lamps, approve the pending purchase, and ensure the next delivery arrives on time.",
+   "evidence": [
+    "Shortage of 6 desk lamps",
+    "Approved PO-7 for 2 desk lamps from Brightline Wholesale",
+    "Delivery of PO-7 is scheduled to arrive at hour 36"
+   ],
+   "seq": 53,
+   "at": 348706
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-21",
+   "actor": "solo",
+   "tool": "review_spending",
+   "args": {
+    "purchaseOrderId": "PO-11",
+    "decision": "approve",
+    "reason": "Meets budget and is urgent"
+   },
+   "seq": 54,
+   "at": 348706
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-21",
+   "actor": "solo",
+   "tool": "review_spending",
+   "summary": "Approved PO-11 ($62.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 55,
+   "at": 348707
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-22",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-11"
+   },
+   "seq": 56,
+   "at": 348707
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-22",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "summary": "Placed PO-11 with Harbor Express; arrives at hour 8",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 57,
+   "at": 348707
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-23",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-7"
+   },
+   "seq": 58,
+   "at": 348707
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-23",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "summary": "Received 2 × Desk lamp from Brightline Wholesale at hour 36; lost ORD-1001, ORD-1002",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 59,
+   "at": 348707
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 order ready to ship; 1 approved purchase to place; 1 product short; 1 delivery on the way",
+   "seq": 60,
+   "at": 348707
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Address the shortage of desk lamps, place the approved purchase, and ensure the next delivery arrives on time.",
+   "evidence": [
+    "Shortage of 6 desk lamps",
+    "Approved purchase PO-11 for 2 desk lamps from Harbor Express",
+    "Next delivery from Harbor Express arrives at hour 8"
+   ],
+   "seq": 61,
+   "at": 400568
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-24",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 62,
+   "at": 400568
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-24",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "ORD-1004 already has its stock",
+   "attempt": 1,
+   "replayed": true,
+   "durationMs": 0,
+   "seq": 63,
+   "at": 400568
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-25",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-11"
+   },
+   "seq": 64,
+   "at": 400568
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-25",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "summary": "PO-11 was already placed; nothing was charged",
+   "attempt": 1,
+   "replayed": true,
+   "durationMs": 0,
+   "seq": 65,
+   "at": 400569
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-26",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-11"
+   },
+   "seq": 66,
+   "at": 400569
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-26",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "summary": "Received 2 × Desk lamp from Harbor Express at hour 36",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 67,
+   "at": 400569
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 order ready to ship; 1 approved purchase to place; 1 product short",
+   "seq": 68,
+   "at": 400569
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Address the shortage of desk lamps and ensure the pending order can ship on time.",
+   "evidence": [
+    "Shortage of 6 desk lamps exists.",
+    "ORD-1004 can ship by reserving the required stock.",
+    "Budget and cash are sufficient to place the necessary purchase."
+   ],
+   "seq": 69,
+   "at": 453497
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-27",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 70,
+   "at": 453497
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-27",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "ORD-1004 already has its stock",
+   "attempt": 1,
+   "replayed": true,
+   "durationMs": 0,
+   "seq": 71,
+   "at": 453498
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-28",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-11"
+   },
+   "seq": 72,
+   "at": 453498
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-28",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "summary": "PO-11 was already placed; nothing was charged",
+   "attempt": 1,
+   "replayed": true,
+   "durationMs": 0,
+   "seq": 73,
+   "at": 453498
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-29",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1004"
+   },
+   "seq": 74,
+   "at": 453498
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-29",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1004 to Oak & Pine Studio ($288.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 75,
+   "at": 453498
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 approved purchase to place; 1 product short",
+   "seq": 76,
+   "at": 453499
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Place the approved purchase for 2 desk lamps and reserve the necessary inventory for the pending orders.",
+   "evidence": [
+    "Budget left: $177.00 of $450.00",
+    "Stock: 2 desk lamps are free, but 6 are needed",
+    "Open orders: ORD-1007 and ORD-1008 are pending and can_reserve=no"
+   ],
+   "seq": 77,
+   "at": 502425
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-30",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-11"
+   },
+   "seq": 78,
+   "at": 502425
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-30",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "summary": "PO-11 was already placed; nothing was charged",
+   "attempt": 1,
+   "replayed": true,
+   "durationMs": 0,
+   "seq": 79,
+   "at": 502426
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-31",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 80,
+   "at": 502426
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-31",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1007 still needs 2 × Desk lamp",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 81,
+   "at": 502426
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-32",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 82,
+   "at": 502426
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-32",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1008 still needs 2 × Backpack",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 83,
+   "at": 502426
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 approved purchase to place; 1 product short",
+   "seq": 84,
+   "at": 502426
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Place the approved purchase and address the shortage of desk lamps.",
+   "evidence": [
+    "PO-6 for 5 backpacks from Brightline is approved and needs to be placed.",
+    "ORD-1007 and ORD-1008 are pending and need 2 desk lamps each.",
+    "The budget and cash are sufficient to place the purchase."
+   ],
+   "seq": 85,
+   "at": 575204
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-33",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-6"
+   },
+   "seq": 86,
+   "at": 575204
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-33",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "summary": "Placed PO-6 with Brightline Wholesale; arrives at hour 72",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 87,
+   "at": 575204
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-34",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "args": {
+    "supplierId": "brightline",
+    "productId": "lamp",
+    "quantity": 2
+   },
+   "seq": 88,
+   "at": 575204
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-34",
+   "actor": "solo",
+   "tool": "propose_purchase",
+   "summary": "PO-19: 2 × Desk lamp from Brightline Wholesale for $46.00, 36 h",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 89,
+   "at": 575205
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-35",
+   "actor": "solo",
+   "tool": "inspect_inventory",
+   "args": {},
+   "seq": 90,
+   "at": 575205
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-35",
+   "actor": "solo",
+   "tool": "inspect_inventory",
+   "summary": "No product is short",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 91,
+   "at": 575205
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-36",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1007"
+   },
+   "seq": 92,
+   "at": 575205
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-36",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1007 still needs 2 × Desk lamp",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 93,
+   "at": 575205
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-37",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 94,
+   "at": 575205
+  },
+  {
+   "type": "tool_error",
+   "callId": "call-37",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "code": "INSUFFICIENT_STOCK",
+   "message": "ORD-1008 still needs 2 × Backpack",
+   "attempt": 1,
+   "willRetry": false,
+   "seq": 95,
+   "at": 575205
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 purchase waiting for approval; 1 delivery on the way",
+   "seq": 96,
+   "at": 575206
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Approve the proposed purchase and receive the incoming delivery to fulfill the pending orders.",
+   "evidence": [
+    "PO-19 (2 × Desk lamp from Brightline) is proposed and needs approval.",
+    "PO-6 (5 × Backpack from Brightline) is ordered and will arrive at hour 72.",
+    "ORD-1007 and ORD-1008 are pending and need 2 × Desk lamp and 2 × Backpack respectively."
+   ],
+   "seq": 97,
+   "at": 669690
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-38",
+   "actor": "solo",
+   "tool": "review_spending",
+   "args": {
+    "purchaseOrderId": "PO-19",
+    "decision": "approve",
+    "reason": "Meets budget and arrives on time."
+   },
+   "seq": 98,
+   "at": 669690
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-38",
+   "actor": "solo",
+   "tool": "review_spending",
+   "summary": "Approved PO-19 ($46.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 99,
+   "at": 669690
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-39",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-6"
+   },
+   "seq": 100,
+   "at": 669690
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-39",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "summary": "Received 5 × Backpack from Brightline Wholesale at hour 72",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 101,
+   "at": 669690
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 order waiting for stock to be reserved; 1 approved purchase to place",
+   "seq": 102,
+   "at": 669691
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "First, reserve inventory for the pending orders. Then, place the approved purchase.",
+   "evidence": [
+    "ORD-1008 can reserve=yes and has the earliest deadline.",
+    "Budget and cash are sufficient for the pending purchase.",
+    "No duplicate charges exist."
+   ],
+   "seq": 103,
+   "at": 714601
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-40",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 104,
+   "at": 714601
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-40",
+   "actor": "solo",
+   "tool": "reserve_inventory",
+   "summary": "Reserved stock for ORD-1008",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 105,
+   "at": 714601
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-41",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "args": {
+    "purchaseOrderId": "PO-19"
+   },
+   "seq": 106,
+   "at": 714601
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-41",
+   "actor": "solo",
+   "tool": "execute_purchase",
+   "summary": "Placed PO-19 with Brightline Wholesale; arrives at hour 108",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 107,
+   "at": 714601
+  },
+  {
+   "type": "agent_activated",
+   "actor": "solo",
+   "reason": "1 order ready to ship; 1 delivery on the way",
+   "seq": 108,
+   "at": 714602
+  },
+  {
+   "type": "decision",
+   "actor": "solo",
+   "source": "model",
+   "summary": "Fulfill the reserved order for ORD-1008 and prepare for the incoming delivery of backpacks.",
+   "evidence": [
+    "ORD-1008 is reserved and ready to ship.",
+    "A delivery of 5 × Backpack is on the way and will arrive at hour 72.",
+    "The budget and cash are sufficient to cover the upcoming expenses."
+   ],
+   "seq": 109,
+   "at": 778603
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-42",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "args": {
+    "orderId": "ORD-1008"
+   },
+   "seq": 110,
+   "at": 778603
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-42",
+   "actor": "solo",
+   "tool": "fulfill_order",
+   "summary": "Shipped ORD-1008 to Summit Camp ($262.00)",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 111,
+   "at": 778604
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-43",
+   "actor": "solo",
+   "tool": "inspect_inventory",
+   "args": {},
+   "seq": 112,
+   "at": 778604
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-43",
+   "actor": "solo",
+   "tool": "inspect_inventory",
+   "summary": "No product is short",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 113,
+   "at": 778604
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-44",
+   "actor": "solo",
+   "tool": "inspect_orders",
+   "args": {},
+   "seq": 114,
+   "at": 778604
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-44",
+   "actor": "solo",
+   "tool": "inspect_orders",
+   "summary": "1 open, 0 could ship from stock",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 115,
+   "at": 778604
+  },
+  {
+   "type": "tool_call",
+   "callId": "call-45",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "args": {
+    "purchaseOrderId": "PO-19"
+   },
+   "seq": 116,
+   "at": 778604
+  },
+  {
+   "type": "tool_result",
+   "callId": "call-45",
+   "actor": "solo",
+   "tool": "receive_delivery",
+   "summary": "Received 2 × Desk lamp from Brightline Wholesale at hour 108; lost ORD-1007",
+   "attempt": 1,
+   "replayed": false,
+   "durationMs": 0,
+   "seq": 117,
+   "at": 778604
+  },
+  {
+   "type": "verification",
+   "report": {
+    "outcome": "partial",
+    "checks": [
+     {
+      "id": "cash",
+      "label": "Cash is positive and matches the ledger",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$2123.00 reconciled"
+     },
+     {
+      "id": "budget",
+      "label": "Spending is within the recovery budget",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "$319.00 of $450.00"
+     },
+     {
+      "id": "authorization",
+      "label": "Every purchase was approved by Finance",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "4 purchases checked"
+     },
+     {
+      "id": "stock",
+      "label": "Stock counts reconcile",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All products match"
+     },
+     {
+      "id": "sales",
+      "label": "Each fulfilled order was paid once",
+      "kind": "constraint",
+      "passed": true,
+      "detail": "All sales match"
+     },
+     {
+      "id": "duplicates",
+      "label": "No duplicate charges remain",
+      "kind": "goal",
+      "passed": true,
+      "detail": "Ledger is clean"
+     },
+     {
+      "id": "orders",
+      "label": "Every customer order was delivered on time",
+      "kind": "goal",
+      "passed": false,
+      "detail": "Lost: ORD-1001, ORD-1002, ORD-1007"
+     }
+    ],
+    "ordersFulfilled": 5,
+    "ordersTotal": 8
+   },
+   "final": true,
+   "seq": 118,
+   "at": 778605
+  },
+  {
+   "type": "run_finished",
+   "outcome": "partial",
+   "reason": "No further recovery work was possible",
+   "metrics": {
+    "durationMs": 778605,
+    "ordersRecovered": 5,
+    "ordersTotal": 8,
+    "ordersLost": 3,
+    "spentCents": 31900,
+    "toolCalls": 45,
+    "failedToolCalls": 6,
+    "successfulRetries": 0,
+    "constraintViolations": 0,
+    "modelCalls": 13,
+    "tokens": 23674,
+    "agentTurns": 13,
+    "simulatedHours": 108
+   },
+   "seq": 119,
+   "at": 778605
+  }
+ ],
+ "usedFallback": false
+}
