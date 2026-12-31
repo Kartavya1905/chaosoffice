@@ -31,16 +31,20 @@ export function Results({ events }: { events: ExecutionEvent[] }) {
   const fallback = events.some((e) => e.type === "fallback");
   const deciders = whoDecided(events);
   const facts: [string, string][] = [
-    ["Orders delivered", `${m.ordersRecovered} of ${m.ordersTotal}`],
-    ["Orders lost", String(m.ordersLost)],
-    ["Money spent", displayMoney(m.spentCents)],
-    ["Recovery time", formatDuration(m.durationMs)],
     ["Shop time", `${m.simulatedHours} h`],
     ["Tool calls", String(m.toolCalls)],
-    ["Failed tool calls", String(m.failedToolCalls)],
+    ["Refused or failed tool calls", String(m.failedToolCalls)],
     ["Retries that worked", String(m.successfulRetries)],
     ["Rules broken", String(m.constraintViolations)],
     ["AI calls", m.modelCalls ? `${m.modelCalls} (${m.tokens.toLocaleString("en-US")} tokens)` : "None"],
+  ];
+  const passed = audit.report.checks.filter((c) => c.passed).length;
+  const main: [string, string, string?][] = [
+    ["Orders delivered", `${m.ordersRecovered} of ${m.ordersTotal}`, m.ordersRecovered === m.ordersTotal ? "text-good" : "text-warn"],
+    ["Orders lost", String(m.ordersLost), m.ordersLost ? "text-bad" : undefined],
+    ["Checks passed", `${passed} of ${audit.report.checks.length}`, passed === audit.report.checks.length ? "text-good" : "text-bad"],
+    ["Money spent", displayMoney(m.spentCents)],
+    [outcome === "recovered" ? "Recovery time" : "Execution time", formatDuration(m.durationMs)],
   ];
   return (
     <section aria-labelledby="result" className="mt-8">
@@ -51,6 +55,14 @@ export function Results({ events }: { events: ExecutionEvent[] }) {
           The AI model stopped answering during this run, so fixed rules finished the job. This is not a pure AI result.
         </p>
       )}
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-y-2 border-ink py-4 sm:grid-cols-3 lg:grid-cols-5">
+        {main.map(([label, value, tone]) => (
+          <div key={label}>
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className={`text-2xl font-semibold tabular-nums ${tone ?? ""}`}>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="mt-5 grid gap-x-10 gap-y-6 md:grid-cols-2">
         <dl className="grid grid-cols-2 content-start gap-x-6">
           {facts.map(([label, value]) => (

@@ -5,30 +5,43 @@ import { committedCents } from "@/lib/simulation/queries";
 
 const INK = "#17324d";
 const WOOD = "#b98254";
-const SHIRTS: Record<AgentRole, string> = {
-  inventory: "#2f6f8f",
-  procurement: "#c2410c",
-  finance: "#1d7a55",
-  operations: "#8a5a00",
-  verification: "#6b4c9a",
+/** The same colours and signs of office as the robots in the 3D office. */
+const COLOURS: Record<AgentRole, string> = {
+  inventory: "#e09a2b",
+  procurement: "#2f74c9",
+  finance: "#1f8a5b",
+  operations: "#d4502e",
+  verification: "#7a4fc0",
 };
-const HAIR: Record<AgentRole, string> = {
-  inventory: "#3b2a20",
-  procurement: "#111827",
-  finance: "#8b8f97",
-  operations: "#7a3e1d",
-  verification: "#2b2b2b",
-};
+
+function Gear({ role }: { role: AgentRole }) {
+  const c = COLOURS[role];
+  switch (role) {
+    case "inventory":
+      return <path d="M-14 57 Q-13 47 0 47 Q13 47 14 57 Z" fill={c} />;
+    case "operations":
+      return <path d="M-13 57 Q-12 47 0 47 Q12 47 13 57 L19 58 L13 60 Z" fill={c} />;
+    case "procurement":
+      return <path d="M-14 65 Q-14 48 0 48 Q14 48 14 65 M14 66 Q13 75 5 75" fill="none" stroke={c} strokeWidth="3" />;
+    case "finance":
+      return <path d="M-8 65 a3.6 3.6 0 1 0 7 0 a3.6 3.6 0 1 0 -7 0 M1 65 a3.6 3.6 0 1 0 7 0 a3.6 3.6 0 1 0 -7 0" fill="none" stroke="#5fd39a" strokeWidth="1.4" />;
+    case "verification":
+      return <circle cx="4.5" cy="65" r="4.4" fill="none" stroke="#c9a8ff" strokeWidth="1.6" />;
+  }
+}
 
 function Worker({ role, x, working }: { role: AgentRole; x: number; working: boolean }) {
   return (
     <g transform={`translate(${x} 0)`}>
       <g className={working ? "worker-busy" : undefined}>
-        <path d="M-15 104 Q-15 78 0 78 Q15 78 15 104 Z" fill={SHIRTS[role]} />
-        <circle cx="0" cy="65" r="11" fill="#e8b48f" />
-        <path d="M-12 64 Q-12 51 0 51 Q12 51 12 64 Q6 57 -2 58 Q-8 59 -12 64 Z" fill={HAIR[role]} />
-        <circle cx="-4" cy="66" r="1.4" fill={INK} />
-        <circle cx="4" cy="66" r="1.4" fill={INK} />
+        <path d="M-15 104 Q-15 79 0 79 Q15 79 15 104 Z" fill={COLOURS[role]} />
+        <rect x="-3" y="75" width="6" height="6" fill="#8d99a6" />
+        <rect x="-13" y="52" width="26" height="24" rx="9" fill="#f3f1ea" stroke="#c9ced3" />
+        <rect x="-10" y="57" width="20" height="15" rx="5" fill="#101a28" />
+        <circle cx="-4.5" cy="64" r="1.7" fill="#ffe3a3" />
+        <circle cx="4.5" cy="64" r="1.7" fill="#ffe3a3" />
+        <path d="M-3 68.5 Q0 70.5 3 68.5" fill="none" stroke="#ffe3a3" strokeWidth="1.2" />
+        <Gear role={role} />
       </g>
       <rect x="-34" y="100" width="68" height="5" rx="1" fill={WOOD} />
       <rect x="-30" y="105" width="4" height="19" fill={WOOD} />

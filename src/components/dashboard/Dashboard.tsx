@@ -6,6 +6,7 @@ import type { RunRequest } from "@/lib/validation/run-request";
 import { Benchmarks } from "../benchmarks/Benchmarks";
 import { ChaosPanel } from "../chaos/ChaosPanel";
 import { OUTCOMES } from "../labels";
+import { RunBadge } from "../RunBadge";
 import { Office } from "../office/Office";
 import { Feed } from "./Feed";
 import { Overview } from "./Overview";
@@ -77,17 +78,23 @@ export function Dashboard({ sim, model, benchmark, views }: Props) {
 
       {(sim.error || !sim.saved) && (
         <p role="alert" className="border-l-4 border-bad bg-white px-4 py-3">
-          {sim.error ?? "This run finished but could not be saved, so its link will not reopen it."}
+          {sim.error ?? "This run finished but could not be saved, so its link will not reopen it."}{" "}
+          {sim.phase === "idle" && showcase && (
+            <button type="button" onClick={() => watch(recordingName(showcase))} className="font-medium underline underline-offset-2">
+              Watch a recorded AI run
+            </button>
+          )}
         </p>
       )}
 
+      <RunBadge sim={sim} />
       {sim.recording && (
-        <p role="status" className="border-l-4 border-ink bg-white px-4 py-3">
-          Recorded benchmark run{sim.recording.model ? ` with ${sim.recording.model}` : ""}. These are the original
-          decisions and times; waiting is shortened and no AI is running now.
+        <p className="text-sm text-muted">
+          Recorded benchmark run{sim.recording.model ? ` with ${sim.recording.model}` : ""}. The decisions and times in
+          the log are the original ones; only the waiting is shortened. The tool calls run again on a new shop.
         </p>
       )}
-      {!model && showcase && sim.phase === "idle" && !sim.error && (
+      {!model && !sim.recording && showcase && sim.phase === "idle" && !sim.error && (
         <p className="border-l-4 border-ink bg-white px-4 py-3">
           Live AI is off because no model is connected.{" "}
           <button type="button" onClick={() => watch(recordingName(showcase))} className="font-medium underline underline-offset-2">

@@ -87,6 +87,20 @@ describe("POST /api/runs", () => {
     expect(statuses.at(-2)).toBe(400);
     expect(statuses.at(-1)).toBe(429);
   });
+
+  it("lets only a few AI runs share the free quota at once, and keeps fixed rules open", async () => {
+    vi.stubEnv("OLLAMA_MODEL", "m");
+    vi.stubGlobal("fetch", () => new Promise(() => {}));
+    try {
+      const ask = (strategy: string) => post({ strategy, disruptions: ["budget_cut"] });
+      const statuses = await Promise.all([1, 2, 3, 4].map(() => ask("team").then((r) => r.status)));
+      expect(statuses.sort()).toEqual([200, 200, 200, 429]);
+      expect((await ask("rules")).status).toBe(200);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.stubEnv("OLLAMA_MODEL", "");
+    }
+  });
 });
 
 describe("GET /api/sessions/[id]", () => {

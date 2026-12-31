@@ -30,7 +30,7 @@ async function office() {
     await page.send("Page.addScriptToEvaluateOnNewDocument", settings());
     await page.send("Page.navigate", { url: base });
     await page.until(READY, "the scene behind the welcome screen");
-    check("the welcome screen offers all three views", await page.evaluate(`["Walk into the office","Open the dashboard","See it from above"].every((t) => ${TEXT}.includes(t))`));
+    check("the welcome screen offers a live run, a recording and all three views", await page.evaluate(`["Start a live AI experiment","Watch a recorded AI recovery","Walk into the office","Open the dashboard","See it from above"].every((t) => ${TEXT}.includes(t))`));
     await page.press("Walk into the office");
     await pause(800);
     check("the address remembers the view", await page.evaluate(`location.search`) === "?view=office");

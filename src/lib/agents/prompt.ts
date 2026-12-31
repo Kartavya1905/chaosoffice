@@ -1,6 +1,8 @@
 import { AGENT_ROLES, type Actor, type BusinessState } from "@/types/domain";
 import {
+  missedBy,
   neededBy,
+  offersFor,
   reservableTogether,
   committedCents,
   findDuplicates,
@@ -83,14 +85,18 @@ export function describeState(state: BusinessState, actor: Actor): string {
     if (short.length) {
       lines.push("Units still to buy, by when they are needed:");
       for (const id of short)
-        for (const need of neededBy(state, id))
-          lines.push(`- ${need.units} ${id} by hour ${need.byHour} (${need.orderId})`);
-      lines.push("Supplier offers for short products:");
-      for (const s of state.suppliers.filter((s) => s.status === "active"))
-        for (const o of s.offers.filter((o) => short.includes(o.productId) && o.availableUnits > 0))
+        for (const need of neededBy(state, id)) {
+          const offers = offersFor(state, id);
+          const inTime = offers.filter((o) => o.arrivesAt <= need.byHour).map((o) => `${o.supplierId} (hour ${o.arrivesAt})`);
+          const late = offers.filter((o) => o.arrivesAt > need.byHour).map((o) => `${o.supplierId} (${o.arrivesAt - need.byHour} h late)`);
           lines.push(
-            `- ${s.id}: ${o.productId} at ${formatMoney(o.unitCostCents)} each, arrives hour ${state.clockHour + o.leadTimeHours}, max ${o.availableUnits} units`,
+            `- ${need.units} ${id} by hour ${need.byHour} (${need.orderId}). Suppliers in time: ${inTime.join(", ") || "none"}. Too late: ${late.join(", ") || "none"}`,
           );
+        }
+      lines.push("Supplier offers for short products:");
+      for (const id of short)
+        for (const o of offersFor(state, id))
+          lines.push(`- ${o.supplierId}: ${id} at ${formatMoney(o.unitCostCents)} each, arrives hour ${o.arrivesAt}, max ${o.units} units`);
     }
   }
 
@@ -99,11 +105,14 @@ export function describeState(state: BusinessState, actor: Actor): string {
       ["proposed", "approved", "ordered"].includes(po.status),
     );
     lines.push(active.length ? "Purchases:" : "Purchases: none active");
-    for (const po of active)
+    for (const po of active) {
+      const missed = po.status === "ordered" ? [] : missedBy(state, po.id);
       lines.push(
         `- ${po.id}: ${po.quantity} ${po.productId} from ${po.supplierId}, ${formatMoney(po.costCents)}, status ${po.status} (${NEXT_STEP[po.status]})` +
-          (po.arrivesAtHour !== undefined ? `, arrives hour ${po.arrivesAtHour}` : ""),
+          (po.arrivesAtHour !== undefined ? `, arrives hour ${po.arrivesAtHour}` : `, would arrive hour ${state.clockHour + po.leadTimeHours}`) +
+          (missed.length ? `, TOO LATE for ${missed.map((m) => `${m.units} units for ${m.orderId}, due hour ${m.byHour}, suppliers in time: ${offersFor(state, po.productId).filter((o) => o.arrivesAt <= m.byHour).map((o) => o.supplierId).join(", ") || "none"}`).join("; ")}` : ""),
       );
+    }
   }
 
   if (sees("operations")) {

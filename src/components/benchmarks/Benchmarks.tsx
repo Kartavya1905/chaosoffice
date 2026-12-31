@@ -21,7 +21,7 @@ export function Benchmarks({ report, onWatch, disabled }: Props) {
     ["Orders delivered", (r) => `${sum(r, (x) => x.metrics.ordersRecovered)} of ${sum(r, (x) => x.metrics.ordersTotal)}`],
     ["Average spend", (r) => displayMoney(Math.round(sum(r, (x) => x.metrics.spentCents) / r.length))],
     ["Refused or failed tool calls", (r) => String(sum(r, (x) => x.metrics.failedToolCalls))],
-    ["Business rules broken", (r) => String(sum(r, (x) => x.metrics.constraintViolations))],
+    ["Bookkeeping rules broken", (r) => String(sum(r, (x) => x.metrics.constraintViolations))],
     ["Average time", (r) => formatDuration(sum(r, (x) => x.metrics.durationMs) / r.length)],
     ["Average tokens", (r) => Math.round(sum(r, (x) => x.metrics.tokens) / r.length).toLocaleString("en-US")],
   ];
@@ -31,8 +31,12 @@ export function Benchmarks({ report, onWatch, disabled }: Props) {
     <section aria-labelledby="benchmark">
       <h2 id="benchmark" className="text-2xl font-semibold">How the three approaches compare</h2>
       <p className="mt-1 max-w-3xl text-muted">
-        Each approach started from the same shop and the same disruption. These are recorded results, including the
-        failures. Model: {report.model}. {report.environment}.
+        <strong className="font-semibold text-ink">Exploratory benchmark: one run per approach per disruption.</strong>{" "}
+        That is too few to name a winner, and the agents&apos; instructions were improved by studying these same six
+        disruptions. It shows the trade-offs between approaches, not a proven winner. Each approach started from the same shop and the same disruption. These are recorded results, including the
+        failures. Model: {report.model}. {report.environment}. Benchmark version {report.fingerprint}, {report.results.length} runs.
+        They were measured before agents were given delivery deadlines per supplier (31 December 2026), so new live runs
+        can turn out differently.
         {report.repeated
           ? ` ${report.repeated} AI ${report.repeated === 1 ? "run was" : "runs were"} repeated because the AI service stopped answering part-way.`
           : ""}

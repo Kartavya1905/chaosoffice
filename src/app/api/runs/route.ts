@@ -17,6 +17,11 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const limiter = new RateLimiter(12, 5 * 60_000);
+/** AI runs share one free daily quota, so all visitors together are limited too. */
+const aiPerVisitor = new RateLimiter(8, 5 * 60_000);
+const aiForEveryone = new RateLimiter(30, 60 * 60_000);
+const MAX_AI_RUNS_AT_ONCE = 3;
+let aiRunning = 0;
 const MAX_BODY_BYTES = 4_000;
 const mutating = new Set(TOOLS.filter((t) => t.mutates).map((t) => t.name));
 
@@ -57,17 +62,37 @@ export async function POST(request: Request) {
   if (strategy !== "rules" && !provider)
     return fail(503, "No AI model is connected to this server. Fixed rules still work.");
 
+  if (custom && !provider) return fail(503, "Describing your own disruption needs an AI model.");
+
+  const usesAi = strategy !== "rules" || Boolean(custom);
+  if (usesAi) {
+    if (aiRunning >= MAX_AI_RUNS_AT_ONCE)
+      return fail(429, "Several AI runs are going on right now. Try again in half a minute, or watch a recorded AI run.", { "Retry-After": "30" });
+    const wait = aiPerVisitor.take(client) || aiForEveryone.take("all");
+    if (wait)
+      return fail(429, `The free AI allowance is used up for the next ${Math.ceil(wait / 60)} minutes. Fixed rules and recorded AI runs still work.`, { "Retry-After": String(wait) });
+    // Taken before anything is awaited, so runs started together cannot all slip through.
+    aiRunning += 1;
+  }
+  let holdsPlace = usesAi;
+  const leave = () => {
+    if (holdsPlace) aiRunning -= 1;
+    holdsPlace = false;
+  };
+
   let kinds = parsed.data.disruptions;
-  if (custom) {
-    if (!provider) return fail(503, "Describing your own disruption needs an AI model.");
+  if (custom && provider) {
     try {
       kinds = [...kinds, ...(await interpretDisruption(provider, custom, env.MODEL_TIMEOUT_MS))];
     } catch (error) {
+      leave();
       if (!(error instanceof ModelError)) throw error;
       return fail(502, "The AI model could not read your description. Pick a disruption instead.");
     }
-    if (kinds.length === 0)
+    if (kinds.length === 0) {
+      leave();
       return fail(422, "That does not match anything the simulator can break. Try mentioning suppliers, stock, demand, money or systems.");
+    }
   }
 
   const state = createInitialState();
@@ -151,6 +176,7 @@ export async function POST(request: Request) {
           send({ kind: "error", message: "The run stopped because of an internal error." });
         })
         .finally(() => {
+          leave();
           try {
             controller?.close();
           } catch {}

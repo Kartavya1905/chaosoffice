@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import type { BenchmarkReport } from "@/lib/benchmarks/types";
+import { recordingName, type BenchmarkReport } from "@/lib/benchmarks/types";
 import { detectGraphics, type ViewMode } from "@/lib/immersive/settings";
 import { Dashboard } from "./dashboard/Dashboard";
 import { updateAddress, useSimulation } from "./dashboard/use-simulation";
@@ -39,6 +39,8 @@ export function App({ model, benchmark, view }: Props) {
   const { setPace } = sim;
   useEffect(() => setPace(mode === "classic" ? 1 : 2), [mode, setPace]);
 
+  const [crisis, setCrisis] = useState(false);
+  const recovered = benchmark?.results.find((r) => r.strategy === "team" && r.outcome === "recovered");
   const change = (next: ViewMode) => {
     setChosen(next);
     updateAddress({ view: next });
@@ -69,6 +71,7 @@ export function App({ model, benchmark, view }: Props) {
             benchmark={benchmark}
             mode={mode}
             entered={chosen !== null}
+            openCrisis={crisis}
             player={player}
             software={graphics.software}
             onMode={change}
@@ -76,15 +79,34 @@ export function App({ model, benchmark, view }: Props) {
           />
         </Guard>
       )}
-      {chosen === null && <Welcome phone={graphics?.phone ?? false} no3d={no3d} onChoose={change} />}
+      {chosen === null && <Welcome phone={graphics?.phone ?? false} no3d={no3d} onChoose={change}
+          onLive={() => {
+            setCrisis(true);
+            change("office");
+          }}
+          onRecorded={recovered && (() => {
+            void sim.watch(recordingName(recovered));
+            change(graphics?.phone || no3d ? "classic" : "office");
+          })}
+        />}
     </div>
   );
 }
 
-function Welcome({ phone, no3d, onChoose }: { phone: boolean; no3d: boolean; onChoose: (mode: ViewMode) => void }) {
+interface WelcomeProps {
+  phone: boolean;
+  no3d: boolean;
+  onChoose: (mode: ViewMode) => void;
+  /** Goes in with the crisis form open. */
+  onLive: () => void;
+  onRecorded?: () => void;
+}
+
+function Welcome({ phone, no3d, onChoose, onLive, onRecorded }: WelcomeProps) {
   const dashboardFirst = phone || no3d;
   const primary = "rounded-md bg-chaos px-6 py-3 text-lg font-semibold text-white hover:bg-chaos-dark";
   const other = "rounded-md border border-white/40 px-5 py-3 font-medium text-white hover:border-white hover:bg-white/10";
+  const link = "font-medium underline underline-offset-4 hover:text-white/80";
   return (
     <main className="absolute inset-0 z-20 flex flex-col justify-end overflow-y-auto bg-[#0d1826]/55 p-6 sm:p-12 lg:p-16">
       <div className="max-w-2xl">
@@ -94,13 +116,17 @@ function Welcome({ phone, no3d, onChoose }: { phone: boolean; no3d: boolean; onC
           Five AI agents run a small shop. You are the office manager. Cause a crisis, walk to any desk, and see what each agent really decides, does and gets wrong.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          {!no3d && !dashboardFirst && <button type="button" className={primary} onClick={() => onChoose("office")}>Walk into the office</button>}
-          <button type="button" className={dashboardFirst ? primary : other} onClick={() => onChoose("classic")}>Open the dashboard</button>
-          {!no3d && <button type="button" className={other} onClick={() => onChoose("overview")}>See it from above</button>}
-          {!no3d && dashboardFirst && <button type="button" className={other} onClick={() => onChoose("office")}>Walk in 3D</button>}
+          <button type="button" className={primary} onClick={dashboardFirst ? () => onChoose("classic") : onLive}>Start a live AI experiment</button>
+          {onRecorded && <button type="button" className={other} onClick={onRecorded}>Watch a recorded AI recovery</button>}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+          <span className="text-white/75">Or just look around:</span>
+          {!no3d && <button type="button" className={link} onClick={() => onChoose("office")}>{dashboardFirst ? "Walk in 3D" : "Walk into the office"}</button>}
+          {!no3d && <button type="button" className={link} onClick={() => onChoose("overview")}>See it from above</button>}
+          <button type="button" className={link} onClick={() => onChoose("classic")}>Open the dashboard</button>
         </div>
         <p className="mt-6 text-sm text-white/75">
-          {dashboardFirst ? "The 3D office works best on a computer." : "Move with W A S D, look with the mouse, press E to use things."} Everything is simulated. No real money or messages.
+          {dashboardFirst ? "The 3D office works best on a computer." : "Move with W A S D, look with the mouse, press E to use things."} The shop and its money are simulated. In a live run the AI decisions are real; a recording replays an earlier real run.
         </p>
       </div>
     </main>

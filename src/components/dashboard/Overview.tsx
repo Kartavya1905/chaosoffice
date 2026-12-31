@@ -1,18 +1,19 @@
-import { committedCents, isOpen, operationalHealth } from "@/lib/simulation/queries";
+import { committedCents, isOpen, shownHealth } from "@/lib/simulation/queries";
 import type { BusinessState, Incident } from "@/types/domain";
 import { displayMoney } from "../labels";
 
 const HEALTH = {
   healthy: { label: "Healthy", tone: "text-good" },
+  recovering: { label: "Recovering", tone: "text-warn" },
   at_risk: { label: "At risk", tone: "text-warn" },
   disrupted: { label: "Disrupted", tone: "text-bad" },
 };
 
 export function Overview({ business, incident }: { business: BusinessState; incident: Incident | null }) {
-  const health = operationalHealth(business);
   const lost = business.orders.filter((o) => o.status === "lost").length;
   const left = business.budget.limitCents - committedCents(business);
   const open = incident && !["recovered"].includes(incident.status);
+  const health = shownHealth(business, incident?.status === "open");
   const facts: { label: string; value: string; note?: string; tone?: string }[] = [
     { label: "Health", value: HEALTH[health.level].label, tone: HEALTH[health.level].tone, note: health.reasons[0] ?? "No product is short" },
     { label: "Incidents", value: open ? "1 open" : "None", note: incident?.title },

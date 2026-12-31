@@ -3,7 +3,9 @@ import { decide } from "@/lib/agents/decide";
 import { describeState } from "@/lib/agents/prompt";
 import { DEFAULT_LIMITS, RunContext } from "@/lib/orchestration/context";
 import { ModelError, type ModelErrorKind } from "@/lib/providers/provider";
-import { neededBy, reservableTogether } from "@/lib/simulation/queries";
+import { missedBy, neededBy, reservableTogether, shownHealth } from "@/lib/simulation/queries";
+import { createInitialState } from "@/lib/simulation/seed";
+import { runLabel } from "@/components/RunBadge";
 import type { ExecutionEvent, RunRecord } from "@/types/domain";
 import { makeSession, toolbox } from "../helpers";
 
@@ -64,5 +66,64 @@ describe("asking a model that fails", () => {
 
   it("gives up early when each try is slow, so the shop is not frozen", async () => {
     expect((await attempt("timeout", 60)).calls).toBeLessThan(3);
+  });
+});
+
+describe("deadlines and suppliers", () => {
+  const propose = (state: Parameters<typeof toolbox>[0], supplierId: string, quantity: number) =>
+    toolbox(state).use("procurement", "propose_purchase", { supplierId, productId: "backpack", quantity });
+
+  it("names who can deliver in time and how late the others are", () => {
+    const { state } = makeSession(["supplier_cancellation"]);
+    expect(describeState(state, "procurement")).toContain(
+      "3 backpack by hour 32 (ORD-1005). Suppliers in time: harbor (hour 8). Too late: brightline (4 h late)",
+    );
+  });
+
+  it("warns Finance before a late purchase is approved", async () => {
+    const { state } = makeSession(["supplier_cancellation"]);
+    await propose(state, "brightline", 5);
+    const po = state.purchaseOrders.at(-1)!;
+    expect(missedBy(state, po.id)).toEqual([{ orderId: "ORD-1005", units: 3, byHour: 32 }]);
+    expect(describeState(state, "finance")).toContain("TOO LATE for 3 units for ORD-1005, due hour 32, suppliers in time: harbor");
+  });
+
+  it("does not warn about a slow purchase that only covers later orders", async () => {
+    const { state } = makeSession(["supplier_cancellation"]);
+    await propose(state, "harbor", 3);
+    await propose(state, "brightline", 2);
+    for (const po of state.purchaseOrders.slice(-2)) expect(missedBy(state, po.id)).toEqual([]);
+  });
+
+  it("follows the numbers, not the names", () => {
+    const { state } = makeSession(["supplier_cancellation"]);
+    for (const s of state.suppliers) for (const o of s.offers) o.leadTimeHours = s.id === "harbor" ? 50 : 10;
+    state.orders.find((o) => o.id === "ORD-1005")!.dueAtHour = 20;
+    expect(describeState(state, "procurement")).toContain("3 backpack by hour 24 (ORD-1002). Suppliers in time: brightline (hour 10). Too late: harbor (26 h late)");
+  });
+
+  it("does not call a shop healthy while its incident is open", async () => {
+    const { state } = makeSession(["budget_cut"]);
+    expect(shownHealth(createInitialState(), true).level).toBe("recovering");
+    expect(shownHealth(createInitialState(), false).level).toBe("healthy");
+    expect(shownHealth(state, true).level).toBe("disrupted");
+  });
+});
+
+describe("what the run label claims", () => {
+  const started = (strategy: "team" | "rules") => ({ type: "run_started", strategy, model: "m", title: "t" }) as unknown as ExecutionEvent;
+  const fallback = { type: "fallback", actor: "rules", message: "x" } as unknown as ExecutionEvent;
+  const recording = { id: "9db01d57-aaaa", strategy: "team", startedAt: "2026-12-31T10:15:15Z" } as unknown as RunRecord;
+  const view = { phase: "running" as const, recording: null, reopened: false };
+
+  it("never calls a recording, a script or a fallback live AI", () => {
+    expect(runLabel({ ...view, events: [] })).toBeNull();
+    expect(runLabel({ ...view, events: [started("team")] })?.title).toBe("LIVE AI EXECUTION");
+    expect(runLabel({ ...view, events: [started("rules")] })?.title).toBe("FIXED-RULE SIMULATION");
+    expect(runLabel({ ...view, events: [started("team"), fallback] })?.title).toBe("FALLBACK ACTIVE");
+    expect(runLabel({ ...view, reopened: true, phase: "finished", events: [started("team")] })?.title).toBe("SAVED AI EXECUTION");
+    const label = runLabel({ ...view, phase: "finished", recording, events: [started("team")] });
+    expect(label).toMatchObject({ title: "RECORDED AI EXECUTION", source: "recording" });
+    expect(label?.text).toContain("No new model calls are being made. Recorded on 31 December 2026, run 9db01d57");
   });
 });

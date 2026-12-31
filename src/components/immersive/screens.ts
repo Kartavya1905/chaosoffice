@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { BenchmarkReport } from "@/lib/benchmarks/types";
 import { STATUS_LABELS, isBusy, type AgentStatus, type AgentVisual } from "@/lib/immersive/state-adapter";
 import { DEPARTMENT_LIST, DEPARTMENTS } from "@/lib/immersive/office-config";
-import { committedCents, isOpen, operationalHealth, productName, stockPositions, supplierName } from "@/lib/simulation/queries";
+import { committedCents, isOpen, productName, shownHealth, stockPositions, supplierName } from "@/lib/simulation/queries";
 import type { AgentRole, BusinessState, ExecutionEvent, Incident, RunOutcome } from "@/types/domain";
 import { ACTOR_NAMES, OUTCOMES, displayMoney } from "../labels";
 
@@ -303,8 +303,8 @@ const OUTCOME_TONES: Record<RunOutcome, string> = { recovered: GOOD, partial: WA
 
 export function drawBusinessWall(p: Pen, { shop, incident, outcome, running, agents, latest }: WallData) {
   p.fill(INK);
-  const health = operationalHealth(shop);
-  const tone = { healthy: GOOD, at_risk: WARN, disrupted: BAD }[health.level];
+  const health = shownHealth(shop, incident !== null && outcome === null);
+  const tone = { healthy: GOOD, recovering: WARN, at_risk: WARN, disrupted: BAD }[health.level];
   const headline = outcome ? OUTCOMES[outcome].title : incident ? incident.title : "Open for business";
   const color = outcome ? OUTCOME_TONES[outcome] : incident ? BAD : GOOD;
   p.fill(color, 0, 0, p.w, 14);
@@ -317,7 +317,7 @@ export function drawBusinessWall(p: Pen, { shop, incident, outcome, running, age
   const count = (s: string) => shop.orders.filter((o) => o.status === s).length;
   const busy = Object.values(agents).filter((a) => isBusy(a.status));
   const facts: [string, string, string, string][] = [
-    ["Health", { healthy: "Healthy", at_risk: "At risk", disrupted: "Disrupted" }[health.level], health.reasons[0] ?? "No product is short", tone],
+    ["Health", { healthy: "Healthy", recovering: "Recovering", at_risk: "At risk", disrupted: "Disrupted" }[health.level], health.reasons[0] ?? "No product is short", tone],
     ["Cash", displayMoney(shop.cashCents), `${displayMoney(shop.revenueCents)} revenue`, TEXT],
     ["Orders delivered", `${count("fulfilled")} of ${shop.orders.length}`, `${waiting} waiting${count("lost") ? `, ${count("lost")} lost` : ""}`, count("lost") ? WARN : TEXT],
     ["Agents active", String(busy.length), busy[0] ? ACTOR_NAMES[busy[0].role] : "None working", TEXT],

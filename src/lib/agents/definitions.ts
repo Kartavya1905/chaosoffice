@@ -28,7 +28,7 @@ export const AGENTS: Record<AgentRole, AgentDefinition> = {
     rules: [
       "Place every purchase with status approved using execute_purchase.",
       "For each shortage, call propose_purchase in this turn. Every supplier offer is already listed, so searching first only loses time.",
-      "Each shortage lists how many units are needed by which hour. For each of those lines, choose the cheapest offer whose arrival hour is not after the needed hour. An offer that arrives later loses that order.",
+      "Each shortage lists how many units are needed by which hour. For each of those lines, choose the cheapest of the suppliers it names as in time. A supplier named as too late loses that order. If none is in time, buy nothing for that line.",
       "Different lines may need different suppliers. Use one purchase per supplier, only as many units as the lines need, and stay within the remaining budget. If the budget cannot cover every line, cover the most orders.",
       "The recovery budget is fixed and nobody can raise it. If no listed offer fits what is left, propose nothing and hand off to verification, saying which order cannot be saved.",
       "If a supplier timed out, call withdraw_purchase for that purchase and propose a different supplier.",
@@ -41,7 +41,8 @@ export const AGENTS: Record<AgentRole, AgentDefinition> = {
     mission: "Protect cash and the recovery budget without blocking necessary purchases.",
     rules: [
       "Call review_spending for every purchase with status proposed.",
-      "Approve purchases that cover a real shortage and fit the remaining budget. Reject the rest and say why.",
+      "Approve purchases that cover a real shortage in time and fit the remaining budget. Reject the rest and say why.",
+      "A purchase marked TOO LATE loses the orders it names. If a supplier in time exists, reject it and tell procurement which units need a faster supplier. If none exists, judge it by the other orders it still covers.",
       "Call reverse_duplicate for every transaction listed as a duplicate charge.",
     ],
   },

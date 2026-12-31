@@ -8,7 +8,7 @@ import { recordingName, type BenchmarkReport } from "@/lib/benchmarks/types";
 import { SPAWN, TARGET_NAMES, VIEWPOINTS, type TargetId } from "@/lib/immersive/office-config";
 import { loadSettings, saveSettings, type Quality, type Settings, type ViewMode } from "@/lib/immersive/settings";
 import { agentVisuals, isBusy } from "@/lib/immersive/state-adapter";
-import { operationalHealth } from "@/lib/simulation/queries";
+import { shownHealth } from "@/lib/simulation/queries";
 import type { RunRequest } from "@/lib/validation/run-request";
 import { AGENT_ROLES, type AgentRole } from "@/types/domain";
 import { Benchmarks } from "../benchmarks/Benchmarks";
@@ -18,6 +18,7 @@ import { Records } from "../dashboard/Records";
 import { Results } from "../dashboard/Results";
 import type { Simulation } from "../dashboard/use-simulation";
 import { ACTOR_NAMES, displayMoney, OUTCOMES } from "../labels";
+import { RunBadge } from "../RunBadge";
 import { ViewSwitch } from "../ViewSwitch";
 import { CameraRig } from "./CameraRig";
 import { LabelPlacer, OverviewLabels, type LabelElements } from "./OverviewLabels";
@@ -46,13 +47,15 @@ interface Props {
   mode: Exclude<ViewMode, "classic">;
   /** False behind the welcome screen. */
   entered: boolean;
+  /** Open the crisis form on arrival. */
+  openCrisis: boolean;
   player: Player;
   software: boolean;
   onMode: (mode: ViewMode) => void;
   onBroken: () => void;
 }
 
-export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, player, software, onMode, onBroken }: Props) {
+export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, openCrisis, player, software, onMode, onBroken }: Props) {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [measured, setMeasured] = useState<Quality>(software ? "low" : "medium");
   const [panel, setPanel] = useState<PanelId | null>(null);
@@ -65,6 +68,12 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
   const [showFeed, setShowFeed] = useState(false);
   const [seenResult, setSeenResult] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
+  const [greeted, setGreeted] = useState(false);
+  if (openCrisis && entered && !greeted) {
+    setGreeted(true);
+    setPanel("manager");
+    setIntro(false);
+  }
   const labels: LabelElements = useRef({});
   const overviewControl = useRef({ turn: 0, zoom: 1, reset: false });
   const pad = useRef({ forward: 0, right: 0 });
@@ -171,9 +180,9 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
   const result = finish?.type === "run_finished" && finish.seq !== seenResult ? finish : null;
   const teamRuns = benchmark?.results.filter((r) => r.strategy === "team") ?? [];
   const showcase = teamRuns.find((r) => r.outcome === "recovered") ?? teamRuns[0];
-  const health = operationalHealth(sim.business).level;
+  const health = shownHealth(sim.business, sim.incident !== null && data.outcome === null).level;
   const facts: [string, string, string?][] = [
-    ["Health", { healthy: "Healthy", at_risk: "At risk", disrupted: "Disrupted" }[health], { healthy: "text-[#5fd39a]", at_risk: "text-[#f5c04f]", disrupted: "text-[#ff8b7d]" }[health]],
+    ["Health", { healthy: "Healthy", recovering: "Recovering", at_risk: "At risk", disrupted: "Disrupted" }[health], { healthy: "text-[#5fd39a]", recovering: "text-[#f5c04f]", at_risk: "text-[#f5c04f]", disrupted: "text-[#ff8b7d]" }[health]],
     ["Cash", displayMoney(sim.business.cashCents)],
     ["Delivered", `${sim.business.orders.filter((o) => o.status === "fulfilled").length} of ${sim.business.orders.length}`],
     ["Shop clock", `Hour ${sim.business.clockHour}`],
@@ -251,6 +260,10 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
             </div>
           </header>
 
+          <div className="absolute inset-x-3 top-32 flex justify-center md:top-20">
+            <RunBadge sim={sim} className="max-w-full shadow-lg" />
+          </div>
+
           {showFeed && (
             <aside className="pointer-events-auto absolute bottom-24 right-3 top-20 w-88 max-w-[calc(100vw-1.5rem)] rounded-lg bg-paper p-4 text-ink shadow-xl sm:right-4">
               <Feed events={sim.events} running={running} onSkip={sim.skip} height="h-[calc(100dvh-15rem)]" />
@@ -287,7 +300,14 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
                   <button type="button" onClick={() => setSeenResult(result.seq)} className="underline underline-offset-2">Dismiss</button>
                 </div>
               )}
-              {sim.error && <p role="alert" className="rounded-lg border-l-4 border-bad bg-paper px-4 py-2 text-ink">{sim.error}</p>}
+              {sim.error && (
+                <p role="alert" className="rounded-lg border-l-4 border-bad bg-paper px-4 py-2 text-ink">
+                  {sim.error}{" "}
+                  {sim.phase === "idle" && showcase && (
+                    <button type="button" onClick={() => watch(recordingName(showcase))} className="font-medium underline underline-offset-2">Watch a recorded AI run</button>
+                  )}
+                </p>
+              )}
               {target && !overview && panel === null && (
                 <button type="button" onClick={() => open(target)} className={`rounded-full px-4 py-2 font-medium ${glass}`}>
                   <kbd className="mr-2 rounded border border-white/40 px-1.5 py-0.5 font-sans text-xs">E</kbd>
@@ -317,7 +337,6 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
                 ) : (
                   <p className="min-w-0 flex-1 leading-snug">{hint}</p>
                 )}
-                {sim.recording && <span className="shrink-0 text-white/70">Recording</span>}
                 {running && !overview && (
                   <button type="button" aria-pressed={following} onClick={() => setFollowing(!following)} className="shrink-0 font-medium underline underline-offset-4">
                     {following ? "Stop following" : "Follow the work"}
@@ -350,6 +369,7 @@ export default function ImmersiveOffice({ sim, model, benchmark, mode, entered, 
         <PanelBody
           key={panel}
           id={panel}
+          note={(isAgent(panel) || panel === "result" || panel === "business") ? <RunBadge sim={sim} controls={false} className="mb-5" /> : null}
           onClose={close}
         >
           {isAgent(panel) && <AgentPanel agent={data.agents[panel]} events={sim.events} shop={sim.business} />}
@@ -424,9 +444,10 @@ const TITLES: Partial<Record<PanelId, string>> = {
   result: "Result",
 };
 
-function PanelBody({ id, onClose, children }: { id: PanelId; onClose: () => void; children: React.ReactNode }) {
+function PanelBody({ id, note, onClose, children }: { id: PanelId; note: React.ReactNode; onClose: () => void; children: React.ReactNode }) {
   return (
     <Panel title={TITLES[id] ?? TARGET_NAMES[id as TargetId].name} wide={id === "business" || id === "benchmark" || id === "result"} onClose={onClose}>
+      {note}
       {children}
     </Panel>
   );

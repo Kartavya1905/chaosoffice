@@ -18,6 +18,8 @@ interface View {
   saved: boolean;
   /** Set while showing a benchmark recording instead of a live run. */
   recording: RunRecord | null;
+  /** True when a finished run was opened from its link. */
+  reopened: boolean;
 }
 
 const fresh = (): View => ({
@@ -29,6 +31,7 @@ const fresh = (): View => ({
   error: null,
   saved: true,
   recording: null,
+  reopened: false,
 });
 
 /** Bursts of events are spaced out so people can follow them. Nothing is altered. */
@@ -84,6 +87,9 @@ export function useSimulation() {
   const [view, setView] = useState<View>(fresh);
   const queue = useRef<StreamMessage[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [paused, setPaused] = useState(false);
+  const held = useRef(false);
+  const watching = useRef<string | null>(null);
   /** Above 1, events are shown more slowly. */
   const pace = useRef(1);
   /** Rises with each start or reset, so late messages from an old run are dropped. */
@@ -103,9 +109,17 @@ export function useSimulation() {
     queue.current = [];
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
+    held.current = false;
+    setPaused(false);
   }, []);
 
-  useEffect(() => stop, [stop]);
+  useEffect(
+    () => () => {
+      generation.current += 1;
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const start = useCallback(
     async (request: RunRequest) => {
@@ -168,6 +182,7 @@ export function useSimulation() {
         const { messages } = await replayRun(recording);
         if (mine !== generation.current) return;
         setAddress(name, "recording");
+        watching.current = name;
         setView((v) => ({ ...v, recording }));
         queue.current = messages;
         drain();
@@ -186,12 +201,27 @@ export function useSimulation() {
     setView(fresh());
   }, [stop]);
 
+  /** Holds or continues a recording. Live runs keep going on the server, so they are never held. */
+  const togglePause = useCallback(() => {
+    held.current = !held.current;
+    setPaused(held.current);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (!held.current) drain();
+  }, [drain]);
+
+  const playAgain = useCallback(() => {
+    if (watching.current) void watch(watching.current);
+  }, [watch]);
+
   const setPace = useCallback((times: number) => {
     pace.current = times;
   }, []);
 
   /** Shows everything received so far at once. */
   const skip = useCallback(() => {
+    held.current = false;
+    setPaused(false);
     const waiting = queue.current.splice(0);
     setView((current) => waiting.reduce(apply, current));
   }, []);
@@ -216,6 +246,7 @@ export function useSimulation() {
         setView({
           ...fresh(),
           phase: "finished",
+          reopened: true,
           sessionId: session.id,
           business: session.state,
           incident: session.incident,
@@ -230,7 +261,7 @@ export function useSimulation() {
       });
   }, [watch]);
 
-  return { ...view, start, watch, reset, skip, setPace };
+  return { ...view, paused, start, watch, togglePause, playAgain, reset, skip, setPace };
 }
 
 export type Simulation = ReturnType<typeof useSimulation>;
