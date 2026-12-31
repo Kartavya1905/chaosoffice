@@ -24,6 +24,9 @@ const fail = (status: number, message: string, headers?: HeadersInit) =>
   Response.json({ error: message }, { status, headers });
 
 /** Opens a fresh shop, disrupts it, and streams the recovery as it happens. */
+/** Progress is saved this often, and always at the end. Free storage has a write quota. */
+const SAVE_INTERVAL_MS = 15_000;
+
 export async function POST(request: Request) {
   // Other sites must not be able to spend this server's model quota.
   if (request.headers.get("sec-fetch-site") === "cross-site")
@@ -80,23 +83,28 @@ export async function POST(request: Request) {
     runs: [],
   };
 
+  // Storage trouble never blocks a run. The visitor is told it was not stored.
   const store = getStore(env);
+  let saved = true;
+  let stored = true;
+  let lastSave = Date.now();
   try {
     await store.create(session);
   } catch (error) {
+    stored = saved = false;
     console.error("Could not create a session", error);
-    return fail(503, "The simulation could not be saved. Try again shortly.");
   }
 
-  let saved = true;
   const save = async () => {
+    const finished = session.runs.every((run) => run.status !== "running");
+    if (!stored || (!finished && Date.now() - lastSave < SAVE_INTERVAL_MS)) return;
+    lastSave = Date.now();
     try {
       const next = await store.save(session);
       session.version = next.version;
       session.updatedAt = next.updatedAt;
       saved = true;
     } catch (error) {
-      // The run is still valid; the client is told that it was not stored.
       saved = false;
       console.error("Could not save a session", error);
     }

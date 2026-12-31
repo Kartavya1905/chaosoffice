@@ -41,6 +41,17 @@ describe("POST /api/runs", () => {
     expect(saved.runs[0].outcome).toBe("recovered");
   });
 
+  it("finishes the run and says so when storage is down", async () => {
+    const { FileStore } = await import("@/lib/state/file-store");
+    const create = vi.spyOn(FileStore.prototype, "create").mockRejectedValueOnce(new Error("quota"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const text = await (await post({ strategy: "rules", disruptions: ["duplicate_transaction"] })).text();
+    expect(text).toContain("\"outcome\":\"recovered\"");
+    expect(JSON.parse(text.trim().split("\n").at(-1)!)).toEqual({ kind: "done", saved: false });
+    create.mockRestore();
+    log.mockRestore();
+  });
+
   it.each([
     ["broken JSON", "{", 400],
     ["no disruption", { strategy: "rules", disruptions: [] }, 400],

@@ -19,7 +19,7 @@ flowchart TD
   VER -->|verdict and metrics| UI
   ORC -.->|model unavailable| RULES[Fixed rules, labelled]
   RULES --> EXEC
-  STATE -->|conditional write each turn| STORE[(Blob, Supabase or local files)]
+  STATE -->|conditional writes| STORE[(Blob, Supabase or local files)]
 ```
 
 ## One run, step by step
@@ -70,13 +70,13 @@ No single agent can propose, approve and pay for a purchase.
 | Failure | Response |
 | --- | --- |
 | Supplier timeout | Up to two retries, then the agent sees the failure and must find another way |
-| Malformed model output | Asked again with a correction, up to three attempts |
+| Malformed or endless model output | Asked again with a correction, up to three attempts |
 | Model rate limit | Waits as long as the service asks, if the run has time |
 | Model unavailable | Fixed rules finish the job; the feed, the result and the saved run say so |
 | Agent makes no progress | It is skipped until something changes |
 | Any limit reached | The run ends and is judged on what was really achieved |
 | Visitor leaves | The run finishes and is saved |
-| Save fails | The visitor is told the run was not stored |
+| Storage fails or its free quota runs out | The run continues; the visitor is told it was not stored |
 
 Turns, time, tool retries, model calls and tokens are all capped per run.
 
