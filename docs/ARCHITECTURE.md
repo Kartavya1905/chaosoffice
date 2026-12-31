@@ -4,7 +4,7 @@ ChaosOffice is one Next.js application. A visitor's disruption starts a run on t
 
 ```mermaid
 flowchart TD
-  UI[Dashboard] -->|POST /api/runs| API[Run API]
+  UI[3D office, overview or dashboard] -->|POST /api/runs| API[Run API]
   API -->|new shop| INC[Incident]
   INC --> ORC[Orchestrator]
   ORC -->|next agent, chosen from live state| AG[Agent turn]
@@ -30,6 +30,10 @@ flowchart TD
 4. Each tool call passes through the tool layer. Results, including refusals, go into shared memory.
 5. When no agent can make progress, the Verification agent audits the result and may send work back, at most twice.
 6. Code computes the verdict: recovered, partly recovered or not recovered.
+
+## One run, three views
+
+`App.tsx` holds the only simulation state. The 3D office, the overview and the dashboard all read it, so switching views cannot restart, repeat or change a run. See [THREEJS_OFFICE.md](THREEJS_OFFICE.md).
 
 ## The tool layer
 

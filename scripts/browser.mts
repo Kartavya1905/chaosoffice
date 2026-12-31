@@ -55,7 +55,7 @@ export async function openBrowser(port = 9333, flags: string[] = []) {
   const evaluate = async (expression: string) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
   const until = async (expression: string, what: string, ms = 30_000) => {
     for (const end = Date.now() + ms; Date.now() < end; await pause(200)) if (await evaluate(expression)) return;
-    throw new Error(`Never happened: ${what}`);
+    throw new Error(`Never happened: ${what}. The page shows: ${await evaluate("document.body.innerText.slice(0, 200)")}. Errors: ${errors.slice(-3).join("; ")}`);
   };
   return {
     send,

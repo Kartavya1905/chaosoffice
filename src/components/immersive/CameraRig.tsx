@@ -51,20 +51,21 @@ export function CameraRig({ overview, follow, onFollowEnd, player, pad, active, 
   const { camera, gl, size } = useThree();
   const keys = useRef(new Set<string>());
   const target = useRef<TargetId | null>(null);
-  const trip = useRef({ time: MOVE_SECONDS, from: new THREE.Vector3(), turn: new THREE.Quaternion(), started: false });
+  const trip = useRef({ time: MOVE_SECONDS, from: new THREE.Vector3(), turn: new THREE.Quaternion(), overview: null as boolean | null });
   const spare = useRef({ dir: new THREE.Vector3(), euler: new THREE.Euler(0, 0, 0, "YXZ"), quat: new THREE.Quaternion(), pos: new THREE.Vector3(), look: new THREE.Matrix4(), checked: 0, stride: 0 });
   const live = useRef({ active, settings, onUse, onFollowEnd, follow });
   useEffect(() => {
     live.current = { active, settings, onUse, onFollowEnd, follow };
   });
 
-  // Start a glide whenever the destination changes. The first view is immediate.
+  // Going up to the overview or back down is a glide. Going from desk to desk is
+  // a cut, because a glide would pass through walls and screens.
   useEffect(() => {
     const t = trip.current;
     t.from.copy(camera.position);
     t.turn.copy(camera.quaternion);
-    t.time = t.started && !live.current.settings.reducedMotion ? 0 : MOVE_SECONDS;
-    t.started = true;
+    t.time = t.overview !== null && t.overview !== overview && !live.current.settings.reducedMotion ? 0 : MOVE_SECONDS;
+    t.overview = overview;
   }, [overview, journey, follow, camera]);
 
   useEffect(() => {

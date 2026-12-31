@@ -6,13 +6,18 @@ ChaosOffice is a chaos-testing sandbox for AI workforces. You disrupt a small si
 
 It answers a question every company giving AI agents real authority will face: **what do they do when things go wrong?**
 
+![The 3D office: reception, the corridor and the AI departments](docs/submission/images/office-entrance.jpg)
+
 ## Try it
 
 **Live app: [chaosoffice.vercel.app](https://chaosoffice.vercel.app)**
 
-1. Pick a disruption, stack several, or describe your own.
-2. Choose who repairs it: the AI team, one AI agent, or fixed rules with no AI.
-3. Press **Break the business** and watch every decision, tool call, refusal and retry.
+1. Walk into the 3D office (W A S D and the mouse, E to use things), or open the dashboard.
+2. At the manager station, pick a disruption, stack several, or describe your own.
+3. Choose who repairs it: the AI team, one AI agent, or fixed rules with no AI.
+4. Press **Break the business**, then **Follow the work** to go to whichever agent is busy.
+
+The office, the overview from above and the dashboard show the same run. Switching between them never restarts it. Phones and browsers without 3D graphics get the dashboard.
 
 Every benchmark run can also be watched as a recording from the results table.
 
@@ -22,7 +27,7 @@ A failed recovery is reported as failed. All money, orders and suppliers are sim
 
 ```mermaid
 flowchart TD
-  UI[Dashboard] -->|disruption| API[Run API]
+  UI[3D office, overview or dashboard] -->|disruption| API[Run API]
   API --> INC[Incident: changes a fresh shop]
   INC --> ORC[Orchestrator]
   ORC -->|chooses from live state| AG[Inventory · Procurement · Finance · Operations · Verification]
@@ -39,9 +44,10 @@ flowchart TD
 - **Duties are separated.** Procurement proposes, Finance approves, Procurement pays. No agent can do all three.
 - **Agents cannot grade themselves.** The verdict comes from code that recomputes cash, stock, approvals and orders from primary records.
 - **Failure is expected.** Timeouts are retried, payments cannot be charged twice, and every run has limits on turns, time, calls and tokens.
+- **The office only shows what happened.** Agents type, hand over and frown because of recorded events. Opening the 3D view makes no AI calls.
 - **Rules never pose as AI.** If the model stops answering, fixed rules can finish the job, and the run says so.
 
-More detail: [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [benchmarks](docs/BENCHMARKS.md), [progress and test evidence](docs/PROGRESS.md).
+More detail: [architecture](docs/ARCHITECTURE.md), [3D office](docs/THREEJS_OFFICE.md), [data model](docs/DATA_MODEL.md), [benchmarks](docs/BENCHMARKS.md), [progress and test evidence](docs/PROGRESS.md).
 
 ## What we found
 
@@ -79,11 +85,13 @@ Sessions are saved to `.data/` locally. In production, connect a private Vercel 
 | `npm run replay` | Replays the published runs and confirms their verdicts |
 | `npm run smoke -- https://…` | Checks a running copy end to end |
 | `npm run benchmark` | Measures all three approaches and updates the app's table; `-- --url <address>` measures a running copy |
-| `npm run screenshots -- <address>` | Retakes the submission screenshots with Microsoft Edge |
+| `npm run check:office -- <address>` | Checks walking, panels, view switching and fallbacks in a real browser |
+| `npm run tour -- <address> <folder> high` | Walks through the 3D office and takes pictures |
+| `npm run screenshots -- <address>` | Retakes the dashboard screenshots with Microsoft Edge |
 
 ## Built with
 
-Next.js, React, TypeScript, Tailwind CSS, Zod, Lucide icons, the Vercel Blob client, the Geist typeface, Vitest and tsx. The code, prompts and illustrations were made for this project in December 2026, with AI coding assistance from Claude Code.
+Next.js, React, TypeScript, Three.js, React Three Fiber, Drei, Postprocessing, Tailwind CSS, Zod, Lucide icons, the Vercel Blob client, the Geist typeface, Vitest and tsx. The code, prompts, illustrations and every 3D model were made for this project in December 2026, with AI coding assistance from Claude Code.
 
 ## License
 

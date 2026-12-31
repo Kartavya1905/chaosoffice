@@ -26,13 +26,14 @@ Engineers test servers by breaking them on purpose. ChaosOffice does the same to
 
 You run a small simulated shop with eight orders waiting. Pick a disruption, stack several, or describe one in your own words. Then choose who repairs it: a team of five AI agents, one AI agent with every permission, or fixed rules with no AI.
 
-An illustrated office shows who is working. A live feed shows each decision, tool call, refusal and retry. At the end, code recomputes the books and gives a verdict: recovered, partly recovered or not recovered. A failed recovery is shown as failed.
+You are the office manager in a 3D office you can walk through. Press the red button, then visit any of the five agents at their desks: their screens show the live records, they type when they use a tool, and messages travel between desks when they hand work over. You can also watch from above or use a plain dashboard; all three show the same run. Every decision, tool call, refusal and retry is listed. At the end, code recomputes the books and gives a verdict: recovered, partly recovered or not recovered. A failed recovery is shown as failed.
 
 ## How we built it
 
 - **Agents:** Inventory, Procurement, Finance, Operations and Verification. Each has its own role, view of the shop and permitted tools, and returns a structured decision.
 - **Orchestrator:** picks the next agent from what is blocking the shop now, so the order changes with the incident. Turns, time, calls, tokens and corrections are capped.
 - **Tool layer:** 15 validated tools are the only way to change anything. Each call works on a copy, five bookkeeping rules are recomputed, and only a valid copy is kept.
+- **3D office:** built with Three.js and React Three Fiber. Every model and texture is made by code, so there are no downloads or borrowed assets. It reads the same event stream as the dashboard and never calls the AI itself.
 - **Verification:** seven checks computed from primary records. It never reads what an agent claimed.
 - **Stack:** Next.js, React, TypeScript, Tailwind CSS and Zod. The model client works with Gemini or a local Ollama model.
 
@@ -45,6 +46,8 @@ Timed-out tools are retried twice. Repeating a payment never charges twice. Malf
 - **Agents that waited for nothing.** In one live run Operations stood by for a delivery, not knowing that receiving it is what moves time forward. The run stopped at four of eight orders. We clarified the instructions and gave agents a second try.
 - **A baseline that was too weak.** Our first single agent saw less of the work than the team did, so we gave it the same list and the same patience. The replaced runs are kept in the repository.
 - **Free AI capacity.** The larger free models often stalled. The app now switches to another model, and every decision names the model that made it.
+
+- **A 3D office that tells the truth.** It would have been easy to animate busy-looking robots. Ours only act on recorded events, so a quiet agent looks quiet and a refused purchase looks like a problem.
 
 ## Accomplishments that we're proud of
 
@@ -74,15 +77,16 @@ Let teams describe their own business and tools, so they can break a copy of it 
 
 ## Built with
 
-nextjs, react, typescript, tailwindcss, zod, gemini, ollama, vercel, vitest
+nextjs, react, typescript, threejs, react-three-fiber, tailwindcss, zod, gemini, ollama, vercel, vitest
 
 ## Credits and AI disclosure
 
-Third-party components: Next.js, React, Tailwind CSS, Zod, Lucide icons, the Vercel Blob client, the Geist typeface, Vitest and tsx. The live app and benchmark use Google Gemini Flash-Lite models on the free tier. Qwen2.5 7B, run with Ollama, was used during development. The code, prompts and illustrations were made for this hackathon with AI coding assistance from Claude Code. All shop data is simulated.
+Third-party components: Next.js, React, Three.js, React Three Fiber, Drei, Postprocessing, N8AO, Tailwind CSS, Zod, Lucide icons, the Vercel Blob client, the Geist typeface, Vitest and tsx. The live app and benchmark use Google Gemini Flash-Lite models on the free tier. Qwen2.5 7B, run with Ollama, was used during development. The code, prompts, illustrations and 3D models were made for this hackathon with AI coding assistance from Claude Code. All shop data is simulated.
 
 ## Images
 
 - Cover: `images/cover.png` (3:2)
 - Logo: `images/logo.png`
-- Gallery: `images/start.png`, `images/agents-at-work.png`, `images/verdict.png`, `images/benchmark.png`, `images/phone.png`. The agent pictures show a recorded AI run, as the banner says
+- Gallery, 3D office: `images/office-entrance.jpg`, `office-corridor.jpg`, `office-overview.jpg`, `office-inventory.jpg`, `office-procurement.jpg`, `office-finance.jpg`, `office-operations.jpg`, `office-verification.jpg`, `office-manager.jpg`, `office-working.jpg`, `office-message.jpg`, `office-recovered.jpg`
+- Gallery, dashboard: `images/start.png`, `images/agents-at-work.png`, `images/verdict.png`, `images/benchmark.png`, `images/phone.png`. The agent pictures show a recorded AI run, as the banner says
 - Video thumbnail: `images/thumbnail.png` (16:9)

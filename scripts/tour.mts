@@ -24,7 +24,7 @@ const visit = async (place: string) => {
 try {
   await page.size(1600, 900);
   await page.send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `localStorage.setItem("chaosoffice-settings", ${JSON.stringify(JSON.stringify({ quality, showFps: true }))})`,
+    source: `localStorage.setItem("chaosoffice-settings", ${JSON.stringify(JSON.stringify({ quality, showFps: false }))})`,
   });
   if (wanted("welcome")) {
     await page.send("Page.navigate", { url: base });
@@ -36,6 +36,11 @@ try {
   await page.until(`!!document.querySelector("[data-ready=true]")`, "the 3D office");
   await pause(3500);
   if (wanted("entrance")) await save("entrance");
+  if (wanted("cover")) {
+    await page.evaluate(`document.querySelectorAll("[data-ready] > .pointer-events-none").forEach((e) => (e.style.visibility = "hidden"))`);
+    await save("cover-source");
+    await page.evaluate(`document.querySelectorAll("[data-ready] > .pointer-events-none").forEach((e) => (e.style.visibility = ""))`);
+  }
   if (wanted("corridor")) {
     await page.key("KeyW", "w", 2300);
     await pause(400);

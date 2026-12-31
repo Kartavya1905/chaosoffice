@@ -132,7 +132,7 @@ async function without3d() {
     await page.size(1366, 768);
     await page.send("Page.navigate", { url: base });
     await page.until(`${TEXT}.includes("Open the dashboard")`, "the welcome screen");
-    await pause(1000);
+    await page.until(`!${TEXT}.includes("Walk into the office")`, "the page to notice there is no 3D").catch(() => {});
     check("without 3D graphics only the dashboard is offered", await page.evaluate(`!${TEXT}.includes("Walk into the office") && !document.querySelector("canvas")`));
     await page.send("Page.navigate", { url: `${base}/?view=office` });
     await page.until(`!!document.querySelector("#records")`, "the dashboard fallback");

@@ -18,4 +18,22 @@ Every milestone is tested, recorded in [PROGRESS.md](PROGRESS.md) and committed 
 | M10 | Documentation | README, architecture evidence | A newcomer can run it from the README | Fresh clone | M09 | Done |
 | M11 | Submission pack | Screenshots, cover, copy, script, audit | Everything but the video is ready | Link and claim check | M10 | Done; video deferred |
 
+## 3D office upgrade
+
+| # | Objective | Status |
+| --- | --- | --- |
+| U01 | Audit, branch and rollback point | Done |
+| U02 | Three.js and three views of one run | Done |
+| U03 | Office building and furniture | Done |
+| U04 | Walking, collisions and interaction | Done |
+| U05 | Five animated agents | Done |
+| U06 | Live screens and event-driven behaviour | Done |
+| U07 | Messages, lighting and operations wall | Done |
+| U08 | Manager station, panels, map and settings | Done |
+| U09 | Overview and follow camera | Done |
+| U10 | Visual review and performance | Done; High needs a stronger graphics card |
+| U11 | Regression tests | Done |
+| U12 | Deployment | Done |
+| U13 | Documentation, pictures and audit | Done |
+
 **Demo video: `DEFERRED — AWAITING EXPLICIT USER APPROVAL`.** No recording, narration, editing or upload happens before that approval.

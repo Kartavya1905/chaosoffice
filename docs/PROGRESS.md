@@ -43,12 +43,14 @@ Newest last. Only results that were actually observed are recorded here.
 - Benchmark: 18 runs on the live app, none repeated, every verdict confirmed by replay. Results in `BENCHMARKS.md`
 - Release checks on the live app: 27 smoke checks, a custom disruption, a refused prompt injection, and an AI team run in the browser with no console errors
 
-## 3D office upgrade (branch `feature/immersive-threejs-office`, paused 31 December 2026)
+## 3D office upgrade (31 December 2026)
 
-Production is still `main` and does not include this. Rollback point: tag `pre-immersive`.
+Rollback point: tag `pre-immersive`. Work happened on `feature/immersive-threejs-office` and was merged only after every check below passed.
 
-- Written: office geometry, five agents, walking and collisions, live screens, message pulses, HUD, map, overview, settings, one shared run across all views.
-- Checked: types, lint, 174 tests, and one look at the entrance in a browser.
-- Not checked: agents up close, a run in 3D, overview, panels, High quality, phones, frame rate, production build.
-- Seen, to fix: the ceiling is brown and too dark; the brand sign is cut off by the corridor gate from the entrance.
-- Then: point `scripts/screenshots.mts` at `?view=classic`, run the smoke test, merge to `main`, update the docs, licences and final audit.
+- 174 of 174 unit and integration tests, types, lint, production build and GitHub CI pass; `npm audit --omit=dev` reports 0 vulnerabilities
+- `check:office` passes locally and on the live app: walking, walls, keys, drag, map, all five agents, one request for one run across view switches, the same verdict in every view, old links, six round trips between views, no 3D graphics, and phones
+- The original smoke test still passes on the live app
+- One real AI team run was watched from the 3D office on the live app: 7 of 8 orders, partly recovered, 0 rules broken, no browser errors
+- Defect found and fixed by the check: leaving the 3D view was mistaken for a graphics failure and locked the visitor into the dashboard
+- Defects found in pictures and fixed: dark ceiling, cut-off sign, monitors and lamps hiding agents, flickering jackets, camera passing through walls while following
+- Frame rate and scores: [IMMERSIVE_FINAL_AUDIT.md](IMMERSIVE_FINAL_AUDIT.md)

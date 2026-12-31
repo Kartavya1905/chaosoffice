@@ -360,7 +360,7 @@ const TITLES: Partial<Record<PanelId, string>> = {
 
 function PanelBody({ id, onClose, children }: { id: PanelId; onClose: () => void; children: React.ReactNode }) {
   return (
-    <Panel title={TITLES[id] ?? TARGET_NAMES[id as TargetId].name} wide={id === "business" || id === "benchmark"} onClose={onClose}>
+    <Panel title={TITLES[id] ?? TARGET_NAMES[id as TargetId].name} wide={id === "business" || id === "benchmark" || id === "result"} onClose={onClose}>
       {children}
     </Panel>
   );

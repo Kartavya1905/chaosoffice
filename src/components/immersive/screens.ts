@@ -21,7 +21,7 @@ export class Screen {
     this.texture.anisotropy = 8;
   }
 
-  /** Screens repaint one per frame, so a burst of events never stalls the picture. */
+  /** Screens repaint a few milliseconds per frame, so a burst of events never stalls the picture. */
   queue(draw: (pen: Pen) => void) {
     if (waiting.size === 0) requestAnimationFrame(paintNext);
     waiting.set(this, draw);
@@ -41,11 +41,12 @@ export class Screen {
 
 const waiting = new Map<Screen, (pen: Pen) => void>();
 function paintNext() {
-  const [next] = waiting;
-  if (!next) return;
-  const [screen, draw] = next;
-  waiting.delete(screen);
-  screen.paint(draw);
+  const started = performance.now();
+  for (const [screen, draw] of waiting) {
+    waiting.delete(screen);
+    screen.paint(draw);
+    if (performance.now() - started > 4) break;
+  }
   if (waiting.size > 0) requestAnimationFrame(paintNext);
 }
 
