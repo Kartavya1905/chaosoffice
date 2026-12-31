@@ -109,7 +109,7 @@ export const TARGETS: Target[] = [
   ...DEPARTMENT_LIST.flatMap(({ role, x, z, side }): Target[] => [
     { id: role, ...around(x, 0.95, z + SEAT_Z, 0.95, 1.7, 0.9) },
     { id: role, ...around(x, 1.0, z + 0.4, 2.7, 0.95, 0.9) },
-    { id: role, ...around(x - side * 1.75, 1.75, z + CUBICLE.wallZ + 0.14, 2.9, 1.75, 0.14) },
+    { id: role, ...around(x - side * 1.4, 1.6, z + CUBICLE.wallZ + 0.14, 4.2, 2.6, 0.14) },
   ]),
   { id: "manager", ...around(MANAGER.x, 0.85, MANAGER.z, 3.6, 1.4, 1.1) },
   { id: "business", ...around(0, 2, OFFICE.back + 0.1, 6.6, 2.9, 0.2) },
@@ -145,12 +145,12 @@ const facing = (x: number, z: number, tx: number, ty: number, tz: number): Pose 
   pitch: Math.atan2(ty - EYE_HEIGHT, Math.hypot(tx - x, tz - z)),
 });
 
-export const SPAWN: Pose = facing(0.4, 10.1, -0.5, 1.6, 0);
+export const SPAWN: Pose = facing(1.7, 10.4, -1.9, 1.7, 0);
 
 /** Where to stand for a good view of each place. */
 export const VIEWPOINTS: Record<TargetId, Pose> = {
   ...(Object.fromEntries(
-    DEPARTMENT_LIST.map(({ role, x, z, side }) => [role, facing(x - side * 2.5, z + 2.3, x - side * 0.35, 1.32, z - 1.2)]),
+    DEPARTMENT_LIST.map(({ role, x, z, side }) => [role, facing(x - side * 2.4, z + 1.0, x - side * 0.2, 1.36, z - 2.4)]),
   ) as Record<AgentRole, Pose>),
   manager: facing(0, -6.1, 0, 1.35, -9.5),
   business: facing(0, -10.2, 0, 1.9, OFFICE.back),

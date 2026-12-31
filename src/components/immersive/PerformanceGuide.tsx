@@ -11,9 +11,13 @@ const WINDOW = 3;
  * is slow, and tries High once when there is clearly room for it.
  */
 export function PerformanceGuide({ auto, quality, onChange, readout }: { auto: boolean; quality: Quality; onChange: (quality: Quality) => void; readout: React.RefObject<HTMLSpanElement | null> }) {
-  const state = useRef({ frames: 0, time: 0, skip: 2, capped: false, shown: 0, shownTime: 0 });
-  useFrame((_, delta) => {
+  const state = useRef({ frames: 0, time: 0, skip: 2, capped: false, shown: 0, shownTime: 0, beat: -1 });
+  useFrame(({ gl }, delta) => {
     const s = state.current;
+    // Almost everything that casts a shadow stands still, so shadows are redrawn at intervals.
+    gl.shadowMap.autoUpdate = false;
+    s.beat = (s.beat + 1) % 8;
+    if (s.beat === 0) gl.shadowMap.needsUpdate = true;
     if (delta > 1) return; // The tab was hidden.
     s.shown += 1;
     s.shownTime += delta;

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { BenchmarkReport } from "@/lib/benchmarks/types";
 import { detectGraphics, type ViewMode } from "@/lib/immersive/settings";
 import { Dashboard } from "./dashboard/Dashboard";
@@ -34,6 +34,10 @@ export function App({ model, benchmark, view }: Props) {
   const graphics = useSyncExternalStore<Device | null>(never, readDevice, () => null);
   const no3d = broken || graphics?.webgl === false;
   const mode: ViewMode = no3d && chosen ? "classic" : (chosen ?? "office");
+
+  // In the office people walk between desks, so events are shown at half speed.
+  const { setPace } = sim;
+  useEffect(() => setPace(mode === "classic" ? 1 : 2), [mode, setPace]);
 
   const change = (next: ViewMode) => {
     setChosen(next);

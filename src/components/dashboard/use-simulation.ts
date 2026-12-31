@@ -84,6 +84,8 @@ export function useSimulation() {
   const [view, setView] = useState<View>(fresh);
   const queue = useRef<StreamMessage[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Above 1, events are shown more slowly. */
+  const pace = useRef(1);
   /** Rises with each start or reset, so late messages from an old run are dropped. */
   const generation = useRef(0);
 
@@ -92,7 +94,7 @@ export function useSimulation() {
     const message = queue.current.shift();
     if (!message) return;
     setView((current) => apply(current, message));
-    const pause = message.kind === "event" ? (PACE[message.event.type] ?? 150) : 0;
+    const pause = message.kind === "event" ? (PACE[message.event.type] ?? 150) * pace.current : 0;
     timer.current = setTimeout(next, pause);
   }, []);
 
@@ -184,6 +186,10 @@ export function useSimulation() {
     setView(fresh());
   }, [stop]);
 
+  const setPace = useCallback((times: number) => {
+    pace.current = times;
+  }, []);
+
   /** Shows everything received so far at once. */
   const skip = useCallback(() => {
     const waiting = queue.current.splice(0);
@@ -224,7 +230,7 @@ export function useSimulation() {
       });
   }, [watch]);
 
-  return { ...view, start, watch, reset, skip };
+  return { ...view, start, watch, reset, skip, setPace };
 }
 
 export type Simulation = ReturnType<typeof useSimulation>;

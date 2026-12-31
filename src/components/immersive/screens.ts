@@ -21,6 +21,12 @@ export class Screen {
     this.texture.anisotropy = 8;
   }
 
+  /** Screens repaint one per frame, so a burst of events never stalls the picture. */
+  queue(draw: (pen: Pen) => void) {
+    if (waiting.size === 0) requestAnimationFrame(paintNext);
+    waiting.set(this, draw);
+  }
+
   paint(draw: (pen: Pen) => void) {
     this.context.clearRect(0, 0, this.width, this.height);
     draw(new Pen(this.context, this.width, this.height));
@@ -28,8 +34,19 @@ export class Screen {
   }
 
   dispose() {
+    waiting.delete(this);
     this.texture.dispose();
   }
+}
+
+const waiting = new Map<Screen, (pen: Pen) => void>();
+function paintNext() {
+  const [next] = waiting;
+  if (!next) return;
+  const [screen, draw] = next;
+  waiting.delete(screen);
+  screen.paint(draw);
+  if (waiting.size > 0) requestAnimationFrame(paintNext);
 }
 
 export const INK = "#0d1826";
@@ -127,6 +144,18 @@ function header(p: Pen, role: AgentRole, title: string, right?: string) {
   p.fill(DEPARTMENTS[role].accent, 0, 0, p.w, 10);
   p.text(title, 40, 74, 42, TEXT, { weight: 650 });
   if (right) p.text(right, p.w - 40, 72, 32, DIM, { align: "right" });
+}
+
+/** The records one department's screen shows. It is redrawn only when these change. */
+export function departmentRecords(role: AgentRole, shop: BusinessState, events: readonly ExecutionEvent[]) {
+  const records = {
+    inventory: [shop.clockHour, stockPositions(shop)],
+    procurement: [shop.clockHour, shop.suppliers, shop.faults, shop.purchaseOrders],
+    finance: [shop.clockHour, shop.cashCents, shop.budget, shop.authorizations, shop.purchaseOrders, shop.transactions],
+    operations: [shop.orders],
+    verification: [events.findLast((e) => e.type === "verification")?.seq],
+  };
+  return JSON.stringify(records[role]);
 }
 
 /** What each department watches, read straight from the shop's records. */
@@ -366,8 +395,8 @@ export function drawDirectory(p: Pen) {
 }
 
 export function drawBrand(p: Pen) {
-  p.text("ChaosOffice", 30, 170, 172, "#fff7ea", { weight: 700 });
-  p.text("Break the business. Watch AI rebuild it.", 38, 262, 56, "#ffd9a0", { weight: 500 });
+  p.text("ChaosOffice", 30, 160, 158, "#fff7ea", { weight: 700 });
+  p.text("Break the business. Watch AI rebuild it.", 36, 246, 50, "#ffd9a0", { weight: 500 });
 }
 
 export function drawSign(p: Pen, text: string, color: string, size: number, align: CanvasTextAlign = "center") {

@@ -54,7 +54,7 @@ function reception(k: Office) {
   // Brand wall. The logo itself is a texture, drawn elsewhere.
   k.box("partition", [7.1, H, 0.18], [-7.45, H / 2, 4.4]);
   for (let i = 0; i < 13; i += 1) k.soft("slat", [0.09, H - 0.1, 0.07], [-10.85 + i * 0.16, H / 2, 4.52], 0.01);
-  k.box("warmLight", [4.3, 0.03, 0.03], [-6.1, 3.2, 4.53]);
+  k.box("warmLight", [4.5, 0.03, 0.03], [-6.35, 3.2, 4.53]);
   // Glass screen on the right, in a dark frame.
   k.box("glass", [7.1, H - 0.2, 0.05], [7.45, H / 2, 4.4]);
   for (const x of [3.93, 5.7, 7.45, 9.2, 10.95]) k.box("charcoal", [0.06, H, 0.09], [x, H / 2, 4.4]);
@@ -133,7 +133,7 @@ function cubicle(k: Office, { role, x, z, side }: Department) {
     k.soft("charcoal", [1.5, 0.4, 0.07], [-side * 4.2, 2.72, -0.8], 0.03);
     k.box(role, [1.5, 0.035, 0.074], [-side * 4.2, 2.51, -0.8]);
 
-    desk(k, role);
+    desk(k, role, side);
     chair(k, 0, SEAT_Z, 0, dark);
     if (role === "inventory") inventoryProps(k, side);
     else storage(k, side, role);
@@ -144,7 +144,7 @@ function cubicle(k: Office, { role, x, z, side }: Department) {
   });
 }
 
-function desk(k: Office, role: Department["role"]) {
+function desk(k: Office, role: Department["role"], side: number) {
   k.soft("wood", [2.6, 0.05, 0.86], [0, 0.735, 0.42], 0.015);
   k.soft(role, [2.6, 0.012, 0.012], [0, 0.735, 0.855], 0.005);
   for (const s of [-1, 1]) {
@@ -154,14 +154,15 @@ function desk(k: Office, role: Department["role"]) {
   // Modesty panel with a cable tray behind it.
   k.soft("partition", [2.3, 0.42, 0.03], [0, 0.48, 0.78], 0.01);
   k.box("charcoal", [2.2, 0.05, 0.12], [0, 0.66, 0.66]);
-  for (const s of [-1, 1]) monitor(k, s * 0.68, 0.76, 0.5, Math.PI + s * 0.34, 0.78);
+  for (const s of [-1, 1]) monitor(k, s * 0.76, 0.76, 0.46, Math.PI + s * 0.42, 0.62);
   // Keyboard, mouse and mat, on the agent's side.
   k.soft("charcoal", [0.72, 0.008, 0.28], [0.06, 0.764, 0.14], 0.004);
   k.soft("plastic", [0.44, 0.022, 0.15], [0, 0.776, 0.12], 0.008);
   for (let row = 0; row < 4; row += 1) for (let i = 0; i < 12; i += 1) k.box("fabric", [0.027, 0.008, 0.025], [-0.182 + i * 0.033, 0.79, 0.072 + row * 0.032]);
   k.soft("white", [0.062, 0.03, 0.1], [0.33, 0.782, 0.12], 0.014);
-  mug(k, -1.12, 0.76, 0.18, role);
-  deskLamp(k, 1.13, 0.76, 0.62, role);
+  mug(k, -side * 1.18, 0.76, 0.16, role);
+  // On the window side, so it never stands between a visitor and the agent.
+  deskLamp(k, side * 1.13, 0.76, 0.66, role);
   k.soft("paper", [0.21, 0.012, 0.29], [-0.86, 0.768, 0.12], 0.003, [0, 0.2, 0]);
 }
 

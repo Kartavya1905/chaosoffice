@@ -26,8 +26,8 @@ const KEYS: Record<string, [axis: "forward" | "right", amount: number]> = {
   KeyA: ["right", -1],
 };
 const TURNS: Record<string, number> = { ArrowLeft: 1, ArrowRight: -1 };
-const OVERVIEW_TARGET = new THREE.Vector3(0, 0, -2.6);
-const OVERVIEW_FROM = new THREE.Vector3(0, 23, 13.5);
+const OVERVIEW_TARGET = new THREE.Vector3(0, 0, -1.2);
+const OVERVIEW_FROM = new THREE.Vector3(0, 19.6, 12);
 const MOVE_SECONDS = 1.1;
 
 interface Props {

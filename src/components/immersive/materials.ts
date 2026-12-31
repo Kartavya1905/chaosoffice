@@ -131,7 +131,7 @@ export function createMaterials(): Materials {
   const accents = Object.fromEntries(
     DEPARTMENT_LIST.flatMap(({ role, accent }) => [
       [role, standard(accent, 0.45)],
-      [`${role}Dark`, standard(`#${new THREE.Color(accent).lerp(new THREE.Color("#1c2c40"), 0.62).getHexString()}`, 0.85)],
+      [`${role}Dark`, standard(`#${new THREE.Color(accent).lerp(new THREE.Color("#33475e"), 0.5).getHexString()}`, 0.85)],
     ]),
   ) as unknown as Record<AgentRole | `${AgentRole}Dark`, THREE.Material>;
   const sky = tile(skyline(), 1);
@@ -140,10 +140,10 @@ export function createMaterials(): Materials {
   return {
     ...accents,
     floor: standard("#ffffff", 0.42, { map: tile(wood("#b98a5c", "#6d4726", 64), 1.7) }),
-    carpet: standard("#ffffff", 0.98, { map: tile(speckle("#3a4a5f", ["#4d6079", "#2c3a4d", "#5b6f88"], 9000), 1.4) }),
+    carpet: standard("#ffffff", 0.98, { map: tile(speckle("#5b6b7d", ["#6d7e91", "#4c5b6c", "#7d8da0"], 9000), 1.4) }),
     rug: standard("#ffffff", 1, { map: tile(speckle("#c9bfae", ["#ddd4c5", "#b3a892", "#a4977f"], 9000), 1) }),
     wall: standard("#dfe3e4", 0.92),
-    partition: standard("#2b3d55", 0.8),
+    partition: standard("#3a4f6a", 0.85),
     wood: standard("#ffffff", 0.5, { map: tile(wood("#a9764a", "#5f3c20", 128), 1.3) }),
     slat: standard("#ffffff", 0.6, { map: tile(wood("#8f6139", "#4e3019", 256), 0.9) }),
     metal: standard("#aab3bb", 0.32, { metalness: 0.85 }),
@@ -157,7 +157,7 @@ export function createMaterials(): Materials {
     leafDark: standard("#2f6542", 0.75),
     soil: standard("#4a382b", 1),
     paper: standard("#fbfaf5", 0.9),
-    ceiling: standard("#eceeed", 0.95),
+    ceiling: standard("#eceeed", 0.95, { emissive: "#c9ccca", emissiveIntensity: 0.55 }),
     panel: glow("#fff8ec", 1.15),
     warmLight: glow("#ffd9a0", 1.25),
     sky: new THREE.MeshBasicMaterial({ map: sky, toneMapped: false }),
@@ -165,7 +165,7 @@ export function createMaterials(): Materials {
     glass: new THREE.MeshPhysicalMaterial({
       color: "#cfe3ee",
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.1,
       roughness: 0.05,
       metalness: 0,
       clearcoat: 1,

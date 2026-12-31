@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { DEPARTMENTS, SEAT_Z } from "@/lib/immersive/office-config";
@@ -90,7 +90,16 @@ function reachFor(arm: Arm, from: THREE.Vector3, to: THREE.Vector3, side: number
   arm.lower.position.addVectors(arm.hand.position, elbow).multiplyScalar(0.5);
 }
 
-export function AgentCharacter({ agent, player, still }: { agent: AgentVisual; player: Player; still: boolean }) {
+interface CharacterProps {
+  agent: AgentVisual;
+  player: Player;
+  still: boolean;
+}
+
+/** React only revisits a character when something happened to it. Its movement runs in the frame loop. */
+export const AgentCharacter = memo(Character, (a, b) => a.agent.seq === b.agent.seq && a.agent.status === b.agent.status && a.still === b.still);
+
+function Character({ agent, player, still }: CharacterProps) {
   const { role } = agent;
   const { accent, x, z, side } = DEPARTMENTS[role];
   const g = useMemo(() => shapes(), []);
@@ -157,7 +166,8 @@ export function AgentCharacter({ agent, player, still }: { agent: AgentVisual; p
     const near = Math.hypot(dx, dz) < 4.6 && dz > -0.5;
     const visitor = THREE.MathUtils.clamp(Math.atan2(dx, dz), -1, 1);
     if (near && (mood === "calm" || mood === "pleased")) {
-      yaw = visitor;
+      turn = visitor * 0.4;
+      yaw = visitor - turn;
       pitch = -0.08;
     }
     const left = s.goal.set(-0.15, 0.795, 0.47);

@@ -36,7 +36,7 @@ type PanelId = TargetId | "settings" | "result";
 const isAgent = (id: string): id is AgentRole => (AGENT_ROLES as readonly string[]).includes(id);
 const DPR: Record<Quality, number> = { low: 1, medium: 1.5, high: 2 };
 /** The camera stays at a desk at least this long while following the work. */
-const FOLLOW_MS = 3200;
+const FOLLOW_MS = 2200;
 
 interface Props {
   sim: Simulation;

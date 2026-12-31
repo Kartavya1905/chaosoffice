@@ -16,7 +16,7 @@ import { createMaterials, disposeMaterials } from "./materials";
 import type { Player } from "./player";
 import { Pulses } from "./Pulses";
 import { Surface, useScreen } from "./ScreenSurface";
-import { drawActivity, drawBenchmark, drawBrand, drawBusinessWall, drawChip, drawDepartment, drawDirectory, drawManager, drawSign, STATUS_COLORS, type WallData } from "./screens";
+import { drawActivity, drawBenchmark, drawBrand, departmentRecords, drawBusinessWall, drawChip, drawDepartment, drawDirectory, drawManager, drawSign, STATUS_COLORS, type WallData } from "./screens";
 
 export interface OfficeData extends WallData {
   events: ExecutionEvent[];
@@ -56,8 +56,8 @@ export function OfficeScene({ data, quality, overview, target, player, still, on
           onVisit={onVisit}
         />
       ))}
-      <Pulses messages={messages} still={still} />
-      {target && !overview && <Highlight id={target} />}
+      <Pulses messages={messages} still={still} far={overview} />
+      {target && target !== "manager" && !overview && <Highlight id={target} />}
     </>
   );
 }
@@ -94,7 +94,7 @@ const Building = memo(function Building({ shadows }: { shadows: boolean }) {
 const Lights = memo(function Lights({ quality }: { quality: Quality }) {
   return (
     <>
-      <hemisphereLight args={["#eaf2ff", "#8a7358", 1.15]} />
+      <hemisphereLight args={["#eef3fb", "#b9a88f", 1.5]} />
       <directionalLight
         position={[-13, 17, 12]}
         intensity={1.9}
@@ -127,7 +127,7 @@ const Lights = memo(function Lights({ quality }: { quality: Quality }) {
 const Signs = memo(function Signs({ benchmark }: { benchmark: BenchmarkReport | null }) {
   return (
     <>
-      <Surface size={[5, 1.3]} position={[-6.1, 2.35, 4.5]} density={210} draw={drawBrand} transparent />
+      <Surface size={[4.7, 1.22]} position={[-6.35, 2.35, 4.5]} density={1050 / 4.7} draw={drawBrand} transparent />
       <Surface size={[5, 0.5]} position={[0, 3.22, 4.52]} density={200} transparent draw={(p) => drawSign(p, "Meet the AI workforce", "#fff7ea", 58)} />
       <Surface size={[0.82, 1.72]} position={[3.1, 0.99, 5.351]} density={650} draw={drawDirectory} />
       <Surface size={[4.08, 1.86]} position={[MEETING.x, 1.75, MEETING.z + CUBICLE.wallZ + 0.16]} density={300} draw={(p) => drawBenchmark(p, benchmark)} version={benchmark} />
@@ -168,7 +168,7 @@ function Department({ agent, data, lamp, overview, player, still, onVisit }: Dep
   const { role } = agent;
   const { x, z, side, accent } = DEPARTMENTS[role];
   const activity = JSON.stringify(agent);
-  const figures = useScreen(1024, 614, (p) => drawDepartment(p, role, data.shop, data.events), JSON.stringify([data.shop, role === "verification" && data.events.length]));
+  const figures = useScreen(1024, 614, (p) => drawDepartment(p, role, data.shop, data.events), departmentRecords(role, data.shop, data.events));
   const doing = useScreen(1024, 614, (p) => drawActivity(p, agent), activity);
   const chip = useScreen(620, 110, (p) => drawChip(p, agent), activity);
   const busy = isBusy(agent.status);
@@ -182,13 +182,13 @@ function Department({ agent, data, lamp, overview, player, still, onVisit }: Dep
           <meshBasicMaterial map={figures} toneMapped={false} />
         </mesh>
         {([[-1, figures], [1, doing]] as const).map(([s, map]) => (
-          <group key={s} position={[s * 0.68, 0.76, 0.5]} rotation={[0, Math.PI + s * 0.34, 0]}>
-            <mesh position={[0, 0.374, 0.0]}>
-              <planeGeometry args={[0.77, 0.458]} />
+          <group key={s} position={[s * 0.76, 0.76, 0.46]} rotation={[0, Math.PI + s * 0.42, 0]}>
+            <mesh position={[0, 0.326, 0]}>
+              <planeGeometry args={[0.605, 0.362]} />
               <meshBasicMaterial map={map} toneMapped={false} />
             </mesh>
             {/* A lit badge on the back, facing the visitor. */}
-            <mesh position={[0, 0.374, -0.0615]} rotation={[0, Math.PI, 0]}>
+            <mesh position={[0, 0.326, -0.0615]} rotation={[0, Math.PI, 0]}>
               <circleGeometry args={[0.045, 28]} />
               <meshBasicMaterial color={accent} toneMapped={false} />
             </mesh>
@@ -201,7 +201,7 @@ function Department({ agent, data, lamp, overview, player, still, onVisit }: Dep
           </sprite>
         )}
         {overview && (
-          <Html position={[0, 2.9, 0.4]} center zIndexRange={[5, 0]}>
+          <Html position={[side * 1.9, 2.75, -2.6]} center zIndexRange={[5, 0]}>
             <button
               type="button"
               onClick={() => onVisit(role)}
@@ -269,8 +269,8 @@ function StatusLight({ status, accent, lamp, still }: { status: AgentVisual["sta
 function Highlight({ id }: { id: TargetId }) {
   const geometry = useMemo(() => {
     const parts = TARGETS.filter((t) => t.id === id);
-    // For a department, frame the desk and the person, not the wall behind them.
-    const boxes = parts.length > 1 ? parts.slice(0, 2) : parts;
+    // For a department, frame the person, not the desk and the wall behind them.
+    const boxes = parts.slice(0, 1);
     const min = [0, 1, 2].map((i) => Math.min(...boxes.map((b) => b.min[i])) - 0.04);
     const max = [0, 1, 2].map((i) => Math.max(...boxes.map((b) => b.max[i])) + 0.04);
     const points: number[] = [];
@@ -290,7 +290,7 @@ function Highlight({ id }: { id: TargetId }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <lineSegments geometry={geometry}>
-      <lineBasicMaterial color="#ffffff" transparent opacity={0.85} toneMapped={false} />
+      <lineBasicMaterial color="#ffffff" transparent opacity={0.5} toneMapped={false} />
     </lineSegments>
   );
 }

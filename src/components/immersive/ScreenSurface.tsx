@@ -21,7 +21,7 @@ export function useScreen(width: number, height: number, draw: (pen: Pen) => voi
   const [screen] = useState(() => new Screen(width, height));
   const fonts = useFontsReady();
   useEffect(() => {
-    screen.paint(draw);
+    screen.queue(draw);
     // `draw` is new on every render; `version` says when its data really changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, version, fonts]);

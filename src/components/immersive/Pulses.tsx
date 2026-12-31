@@ -12,14 +12,15 @@ const LIFE = 3.6;
 const DOTS = 5;
 
 /** One light path per real message between two agents. It fades by itself. */
-export function Pulses({ messages, still }: { messages: Handoff[]; still: boolean }) {
+export function Pulses({ messages, still, far }: { messages: Handoff[]; still: boolean; far: boolean }) {
   // Messages from before this view opened belong to the past.
   const [first] = useState(() => messages.at(-1)?.seq ?? -1);
   const latest = messages.filter((m) => m.seq > first).slice(-2);
-  return latest.map((message) => <Pulse key={`${message.seq}-${message.from}`} message={message} still={still} />);
+  return latest.map((message) => <Pulse key={`${message.seq}-${message.from}`} message={message} still={still} far={far} />);
 }
 
-function Pulse({ message, still }: { message: Handoff; still: boolean }) {
+/** `far` draws it larger, for the overview. */
+function Pulse({ message, still, far }: { message: Handoff; still: boolean; far: boolean }) {
   const from = DEPARTMENTS[message.from];
   const to = DEPARTMENTS[message.to];
   const { curve, tube } = useMemo(() => {
@@ -74,11 +75,11 @@ function Pulse({ message, still }: { message: Handoff; still: boolean }) {
       if (i >= DOTS) return;
       const at = Math.max(0, travelled - i * 0.035);
       curve.getPointAt(at, child.position);
-      child.scale.setScalar(fade * (1 - i * 0.16));
+      child.scale.setScalar(fade * (1 - i * 0.16) * (far ? 3.4 : 1));
     });
     if (card.current) {
       curve.getPointAt(0.5, card.current.position);
-      card.current.position.y -= 0.42;
+      card.current.position.y += far ? 1.4 : -0.42;
       card.current.material.opacity = fade;
     }
   });
@@ -87,12 +88,12 @@ function Pulse({ message, still }: { message: Handoff; still: boolean }) {
     <group ref={group}>
       {Array.from({ length: DOTS }, (_, i) => (
         <mesh key={i}>
-          <sphereGeometry args={[0.075, 14, 10]} />
+          <sphereGeometry args={[0.05, 14, 10]} />
           <meshBasicMaterial color={from.accent} toneMapped={false} />
         </mesh>
       ))}
       <mesh geometry={tube} material={line} />
-      <sprite ref={card} scale={[1.75, 0.37, 1]}>
+      <sprite ref={card} scale={far ? [6, 1.267, 1] : [1.75, 0.37, 1]}>
         <spriteMaterial map={texture} transparent opacity={0} depthWrite={false} toneMapped={false} />
       </sprite>
     </group>
