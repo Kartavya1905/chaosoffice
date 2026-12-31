@@ -42,3 +42,13 @@ Newest last. Only results that were actually observed are recorded here.
 - One live run stopped at 4 of 8 orders because the Operations agent did not know that receiving a delivery moves time forward. The instructions were clarified, and the next live AI team run finished in 52 seconds with 7 of 8 orders
 - Benchmark: 18 runs on the live app, none repeated, every verdict confirmed by replay. Results in `BENCHMARKS.md`
 - Release checks on the live app: 27 smoke checks, a custom disruption, a refused prompt injection, and an AI team run in the browser with no console errors
+
+## 3D office upgrade (branch `feature/immersive-threejs-office`, paused 31 December 2026)
+
+Production is still `main` and does not include this. Rollback point: tag `pre-immersive`.
+
+- Written: office geometry, five agents, walking and collisions, live screens, message pulses, HUD, map, overview, settings, one shared run across all views.
+- Checked: types, lint, 174 tests, and one look at the entrance in a browser.
+- Not checked: agents up close, a run in 3D, overview, panels, High quality, phones, frame rate, production build.
+- Seen, to fix: the ceiling is brown and too dark; the brand sign is cut off by the corridor gate from the entrance.
+- Then: point `scripts/screenshots.mts` at `?view=classic`, run the smoke test, merge to `main`, update the docs, licences and final audit.
