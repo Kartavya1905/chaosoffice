@@ -132,5 +132,5 @@ Unchanged, and marked as measured before the deadline correction: fixed rules 5 
 ## Owner actions before 10:15 am EST
 
 1. Approve or decline video production. `DEFERRED — AWAITING EXPLICIT USER APPROVAL`
-2. Register on Devpost and confirm eligibility.
+2. Confirm eligibility. Registration on Devpost is done.
 3. Approve the final submission.
