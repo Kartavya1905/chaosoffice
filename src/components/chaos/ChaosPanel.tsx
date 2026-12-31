@@ -15,6 +15,8 @@ const ICONS: Record<DisruptionKind, LucideIcon> = {
   api_timeout: ServerCrash,
   duplicate_transaction: CopyMinus,
 };
+/** Suggested to newcomers: every approach has recovered it fully, so it shows the whole story. */
+const FIRST_TRY: DisruptionKind = "demand_surge";
 const STRATEGIES: { id: Strategy; hint: string }[] = [
   { id: "team", hint: "Five agents share the work" },
   { id: "solo", hint: "One agent does every job" },
@@ -30,7 +32,7 @@ export function ChaosPanel({
   busy: boolean;
   onStart: (request: RunRequest) => void;
 }) {
-  const [chosen, setChosen] = useState<DisruptionKind[]>(["supplier_cancellation"]);
+  const [chosen, setChosen] = useState<DisruptionKind[]>([FIRST_TRY]);
   const [custom, setCustom] = useState("");
   const [strategy, setStrategy] = useState<Strategy>(model ? "team" : "rules");
   const text = custom.trim();
@@ -66,7 +68,9 @@ export function ChaosPanel({
               >
                 <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${on ? "text-chaos" : "text-muted"}`} />
                 <span>
-                  <span className="block font-medium">{DISRUPTION_CATALOG[kind].label}</span>
+                  <span className="block font-medium">{DISRUPTION_CATALOG[kind].label}
+                    {kind === FIRST_TRY && <span className="font-normal text-muted"> (good first try)</span>}
+                  </span>
                   {on && <span className="block text-sm leading-snug text-muted">{DISRUPTION_CATALOG[kind].blurb}</span>}
                 </span>
               </button>
